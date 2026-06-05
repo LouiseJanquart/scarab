@@ -2,7 +2,7 @@ import Database from "better-sqlite3";
 import { join } from "path";
 import { openBooster } from "../utils/booster";
 
-const MAX_BOOSTERS_PER_DAY = 5;
+const MAX_BOOSTERS_PER_DAY = 500;
 const CARDS_PER_BOOSTER = 5;
 
 export default defineEventHandler(async (event) => {
