@@ -24,24 +24,21 @@
         :class="{ tearing: isTearing }"
         :style="boosterTiltStyle"
       >
-        <!-- Moitié haute (s'envole vers le haut au déchirement) -->
+        <!-- Couches globales sur tout le booster -->
+        <div class="booster-volume" />
+
+        <!-- Couche holographique -->
+        <div class="holo-layer" :style="holoStyle" />
+        <div class="holo-glare" :style="holoStyle" />
+
+        <!-- Booster unifié (top + body fusionnés) -->
         <div class="booster-top">
-          <div class="holo-layer" />
-          <div class="booster-convex" />
-          <div class="booster-top-shine" />
           <span class="booster-brand">SCARAB</span>
           <span class="booster-season-label">SAISON 01</span>
         </div>
 
-        <!-- Ligne de perforation -->
-        <div class="tear-line">
-          <span v-for="i in 15" :key="i" class="perf" />
-        </div>
-
         <!-- Corps principal -->
         <div class="booster-body">
-          <div class="holo-layer" />
-          <div class="booster-convex" />
           <span class="booster-art material-symbols-outlined holo-icon"
             >bug_report</span
           >
@@ -161,6 +158,16 @@ const boosterTiltStyle = computed(() => ({
   transition: "transform 0.12s ease-out",
 }));
 
+// Position de l'image holo pilotée par le gyroscope/souris
+// Seul le X est piloté en inline, le Y est laissé à l'animation CSS
+const holoStyle = computed(() => {
+  // Plage réduite : 47% à 53% pour matcher l'amplitude du float
+  const px = 30 + ((tiltY.value + 25) / 50) * 40;
+  return {
+    backgroundPositionX: `${px}%`,
+  };
+});
+
 const onDeviceOrientation = (e) => {
   // beta  : inclinaison avant/arrière (-180 à 180), 0 = à plat
   // gamma : inclinaison gauche/droite (-90 à 90),  0 = à plat
@@ -223,8 +230,31 @@ const fetchStatus = async () => {
   max.value = res.max;
 };
 
+// Suivi de la souris actif ou non
+const isHovered = ref(false);
+
+// Mouse tracking sur tout l'écran (desktop)
+const onMouseMove = (e) => {
+  isHovered.value = true;
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  const dx = (e.clientX - cx) / (window.innerWidth / 2); // -1 à +1
+  const dy = (e.clientY - cy) / (window.innerHeight / 2); // -1 à +1
+  tiltY.value = dx * 18;
+  tiltX.value = -dy * 12;
+};
+
 onMounted(() => {
   fetchStatus();
+  if (typeof window !== "undefined") {
+    // Sur desktop, on active le tracking souris
+    // Sur mobile, matchMedia pointer:coarse = pas de souris fine
+    const hasMouse = window.matchMedia("(pointer: fine)").matches;
+    if (hasMouse) {
+      window.addEventListener("mousemove", onMouseMove, { passive: true });
+      isHovered.value = true;
+    }
+  }
   if (typeof window !== "undefined" && "DeviceOrientationEvent" in window) {
     // iOS 13+ requiert une permission explicite
     if (typeof DeviceOrientationEvent.requestPermission === "function") {
@@ -241,6 +271,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener("deviceorientation", onDeviceOrientation);
+  window.removeEventListener("mousemove", onMouseMove);
 });
 
 // Ouvrir le booster : animation + fetch en parallèle
@@ -407,14 +438,17 @@ const closeReveal = () => {
   }
 }
 
-/* ── Scène booster (animation de flottement) ── */
+/* ── Scène booster (animation de flottement + glow) ── */
 .booster-scene {
   display: flex;
   flex-direction: column;
   align-items: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  animation: float 4s ease-in-out infinite;
+  animation:
+    float 4s ease-in-out infinite,
+    boosterGlow 4s ease-in-out infinite;
+  will-change: filter;
 }
 
 @keyframes float {
@@ -429,36 +463,201 @@ const closeReveal = () => {
 
 /* ── Booster ── */
 .booster {
+  position: relative;
   width: 178px;
   display: flex;
   flex-direction: column;
-  /* transform géré en inline style via le gyroscope */
-  filter: drop-shadow(-10px 20px 30px rgba(0, 0, 0, 0.85))
-    drop-shadow(0 0 0px rgba(80, 100, 220, 0));
-  animation: boosterGlow 4s ease-in-out infinite;
-  will-change: filter;
+  clip-path: polygon(
+    2px 4px,
+    2px 4px,
+    5px 0px,
+    8px 4px,
+    8px 4px,
+    11px 0px,
+    14px 4px,
+    14px 4px,
+    17px 0px,
+    20px 4px,
+    20px 4px,
+    23px 0px,
+    26px 4px,
+    26px 4px,
+    29px 0px,
+    32px 4px,
+    32px 4px,
+    35px 0px,
+    38px 4px,
+    38px 4px,
+    41px 0px,
+    44px 4px,
+    44px 4px,
+    47px 0px,
+    50px 4px,
+    50px 4px,
+    53px 0px,
+    56px 4px,
+    56px 4px,
+    59px 0px,
+    62px 4px,
+    62px 4px,
+    65px 0px,
+    68px 4px,
+    68px 4px,
+    71px 0px,
+    74px 4px,
+    74px 4px,
+    77px 0px,
+    80px 4px,
+    80px 4px,
+    83px 0px,
+    86px 4px,
+    86px 4px,
+    89px 0px,
+    92px 4px,
+    92px 4px,
+    95px 0px,
+    98px 4px,
+    98px 4px,
+    101px 0px,
+    104px 4px,
+    104px 4px,
+    107px 0px,
+    110px 4px,
+    110px 4px,
+    113px 0px,
+    116px 4px,
+    116px 4px,
+    119px 0px,
+    122px 4px,
+    122px 4px,
+    125px 0px,
+    128px 4px,
+    128px 4px,
+    131px 0px,
+    134px 4px,
+    134px 4px,
+    137px 0px,
+    140px 4px,
+    140px 4px,
+    143px 0px,
+    146px 4px,
+    146px 4px,
+    149px 0px,
+    152px 4px,
+    152px 4px,
+    155px 0px,
+    158px 4px,
+    158px 4px,
+    161px 0px,
+    164px 4px,
+    164px 4px,
+    167px 0px,
+    170px 4px,
+    170px 4px,
+    173px 0px,
+    176px 4px,
+    176px 4px,
+    176px 295px,
+    176px 295px,
+    173px 299px,
+    170px 295px,
+    170px 295px,
+    167px 299px,
+    164px 295px,
+    164px 295px,
+    161px 299px,
+    158px 295px,
+    158px 295px,
+    155px 299px,
+    152px 295px,
+    152px 295px,
+    149px 299px,
+    146px 295px,
+    146px 295px,
+    143px 299px,
+    140px 295px,
+    140px 295px,
+    137px 299px,
+    134px 295px,
+    134px 295px,
+    131px 299px,
+    128px 295px,
+    128px 295px,
+    125px 299px,
+    122px 295px,
+    122px 295px,
+    119px 299px,
+    116px 295px,
+    116px 295px,
+    113px 299px,
+    110px 295px,
+    110px 295px,
+    107px 299px,
+    104px 295px,
+    104px 295px,
+    101px 299px,
+    98px 295px,
+    98px 295px,
+    95px 299px,
+    92px 295px,
+    92px 295px,
+    89px 299px,
+    86px 295px,
+    86px 295px,
+    83px 299px,
+    80px 295px,
+    80px 295px,
+    77px 299px,
+    74px 295px,
+    74px 295px,
+    71px 299px,
+    68px 295px,
+    68px 295px,
+    65px 299px,
+    62px 295px,
+    62px 295px,
+    59px 299px,
+    56px 295px,
+    56px 295px,
+    53px 299px,
+    50px 295px,
+    50px 295px,
+    47px 299px,
+    44px 295px,
+    44px 295px,
+    41px 299px,
+    38px 295px,
+    38px 295px,
+    35px 299px,
+    32px 295px,
+    32px 295px,
+    29px 299px,
+    26px 295px,
+    26px 295px,
+    23px 299px,
+    20px 295px,
+    20px 295px,
+    17px 299px,
+    14px 295px,
+    14px 295px,
+    11px 299px,
+    8px 295px,
+    8px 295px,
+    5px 299px,
+    2px 295px,
+    2px 295px
+  );
 }
 
 @keyframes boosterGlow {
-  0% {
-    filter: drop-shadow(-10px 20px 30px rgba(0, 0, 0, 0.85))
-      drop-shadow(0 0 18px rgba(100, 80, 255, 0.35));
-  }
-  25% {
-    filter: drop-shadow(-10px 20px 30px rgba(0, 0, 0, 0.85))
-      drop-shadow(0 0 30px rgba(80, 180, 255, 0.55));
+  0%,
+  100% {
+    filter: drop-shadow(-8px 18px 28px rgba(0, 0, 0, 0.85))
+      drop-shadow(0 0 18px rgba(30, 120, 70, 0.4));
   }
   50% {
-    filter: drop-shadow(-10px 20px 30px rgba(0, 0, 0, 0.85))
-      drop-shadow(0 0 28px rgba(200, 80, 255, 0.5));
-  }
-  75% {
-    filter: drop-shadow(-10px 20px 30px rgba(0, 0, 0, 0.85))
-      drop-shadow(0 0 26px rgba(80, 220, 160, 0.45));
-  }
-  100% {
-    filter: drop-shadow(-10px 20px 30px rgba(0, 0, 0, 0.85))
-      drop-shadow(0 0 18px rgba(100, 80, 255, 0.35));
+    filter: drop-shadow(-8px 18px 28px rgba(0, 0, 0, 0.85))
+      drop-shadow(0 0 28px rgba(40, 160, 90, 0.55));
   }
 }
 
@@ -466,7 +665,7 @@ const closeReveal = () => {
 .booster-top {
   width: 100%;
   height: 64px;
-  background: linear-gradient(155deg, #1c2248 0%, #0d1124 100%);
+  background: #0f2d18;
   position: relative;
   overflow: hidden;
   display: flex;
@@ -474,78 +673,41 @@ const closeReveal = () => {
   align-items: center;
   justify-content: center;
   gap: 3px;
-}
-
-/* Reflet diagonal dans le top */
-.booster-top-shine {
-  position: absolute;
-  top: -10px;
-  left: -30%;
-  width: 60%;
-  height: 150%;
-  background: linear-gradient(
-    105deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.06) 50%,
-    transparent 70%
-  );
-  transform: skewX(-15deg);
-  pointer-events: none;
+  padding-top: 18px;
 }
 
 .booster-brand {
   font-family: "Syne", sans-serif;
   font-size: 1.15rem;
   font-weight: 800;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(255, 255, 255, 0.85);
   letter-spacing: 0.32em;
   text-transform: uppercase;
   position: relative;
-  z-index: 1;
+  z-index: 7;
 }
 
 .booster-season-label {
   font-size: 0.42rem;
   letter-spacing: 0.2em;
-  color: rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.3);
   text-transform: uppercase;
   position: relative;
-  z-index: 1;
-}
-
-/* Ligne de perforations */
-.tear-line {
-  width: 100%;
-  height: 10px;
-  background: linear-gradient(180deg, #0b0e1c 0%, #0d1022 100%);
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  padding: 0 5px;
-  position: relative;
-  z-index: 3;
-}
-
-.perf {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #08080a;
-  flex-shrink: 0;
+  z-index: 7;
 }
 
 /* Corps */
 .booster-body {
   width: 100%;
   height: 235px;
-  background: linear-gradient(168deg, #0f1428 0%, #080b16 55%, #0c0f1e 100%);
+  background: #0f2d18;
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 1.4rem 0.8rem 1.1rem;
+  padding: 1.4rem 0.8rem calc(1.1rem + 18px);
 }
 
 .booster-art {
@@ -561,35 +723,7 @@ const closeReveal = () => {
 }
 
 .holo-icon {
-  background: linear-gradient(
-    135deg,
-    #c080ff 0%,
-    #80c8ff 22%,
-    #80ffcc 44%,
-    #ffe880 66%,
-    #ff80c0 88%,
-    #c080ff 100%
-  );
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: holoIconShift 4s ease-in-out infinite;
-}
-
-@keyframes holoIconShift {
-  0% {
-    background-position: 0% 0%;
-  }
-  40% {
-    background-position: 100% 60%;
-  }
-  70% {
-    background-position: 50% 100%;
-  }
-  100% {
-    background-position: 0% 0%;
-  }
+  color: rgba(255, 255, 255, 0.2);
 }
 
 .booster-body-footer {
@@ -600,61 +734,89 @@ const closeReveal = () => {
 .booster-count {
   font-size: 0.5rem;
   letter-spacing: 0.2em;
-  color: rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.25);
   text-transform: uppercase;
 }
 
-/* ── Couche holographique (partagée top + body) ── */
+/* ── Couche holographique ── */
 .holo-layer {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   pointer-events: none;
-  z-index: 2;
-  background: linear-gradient(
-    118deg,
-    rgba(255, 30, 80, 0) 0%,
-    rgba(255, 60, 60, 0.14) 18%,
-    rgba(255, 200, 30, 0.16) 34%,
-    rgba(40, 230, 80, 0.14) 50%,
-    rgba(30, 140, 255, 0.16) 64%,
-    rgba(160, 30, 255, 0.14) 80%,
-    rgba(255, 30, 140, 0.12) 92%,
-    rgba(255, 80, 60, 0) 100%
-  );
-  background-size: 100% 100%;
-  mix-blend-mode: color-dodge;
-  animation: holoShift 6s ease-in-out infinite;
+  z-index: 5;
+  background-image: url("/holo.jpg");
+  background-size: 800% 800%;
+  background-position: 50% 50%;
+  mix-blend-mode: screen;
+  opacity: 0.12;
+  transition: background-position-x 0.15s ease-out;
+  animation: holoIdle 4s ease-in-out infinite;
 }
 
-/* ── Effet bombé / convexe ── */
-.booster-convex {
+@keyframes holoIdle {
+  0%,
+  100% {
+    background-position-y: 50.2%;
+  }
+  50% {
+    background-position-y: 49.8%;
+  }
+}
+
+/* ── Couche de brillance ── */
+.holo-glare {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 3;
-  background: linear-gradient(
-    to right,
-    rgba(0, 0, 0, 0.65) 0%,
-    rgba(0, 0, 0, 0.25) 14%,
-    rgba(255, 255, 255, 0.04) 28%,
-    rgba(255, 255, 255, 0.1) 48%,
-    rgba(255, 255, 255, 0.04) 62%,
-    rgba(0, 0, 0, 0.2) 80%,
-    rgba(0, 0, 0, 0.55) 100%
+  z-index: 6;
+  background-image: url("/holo.jpg");
+  background-size: 800% 800%;
+  background-position: 50% 50%;
+  mix-blend-mode: screen;
+  opacity: 0.08;
+  transition: background-position-x 0.15s ease-out;
+  animation: holoIdle 4s ease-in-out infinite;
+}
+
+/* ── Calque de volume neumorphique ── */
+.booster-volume {
+  position: absolute;
+  inset: 18px 0;
+  pointer-events: none;
+  z-index: 6;
+  background: transparent;
+  box-shadow:
+    inset 6px 8px 20px rgba(255, 255, 255, 0.22),
+    inset -6px -8px 20px rgba(0, 0, 0, 0.75);
+}
+
+.booster-volume::before,
+.booster-volume::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.13) 0px,
+    rgba(255, 255, 255, 0.13) 1px,
+    transparent 1px,
+    transparent 4px
   );
 }
 
-@keyframes holoShift {
-  0% {
-    filter: hue-rotate(0deg) brightness(0.85);
-  }
-  50% {
-    filter: hue-rotate(180deg) brightness(1.2);
-  }
-  100% {
-    filter: hue-rotate(360deg) brightness(0.85);
-  }
+.booster-volume::before {
+  top: -18px;
+  mask-image: linear-gradient(180deg, transparent 0%, black 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 100%);
+}
+
+.booster-volume::after {
+  bottom: -18px;
+  mask-image: linear-gradient(180deg, black 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, black 0%, transparent 100%);
 }
 
 /* ── Animation de déchirement ── */
@@ -663,9 +825,6 @@ const closeReveal = () => {
 }
 .booster.tearing .booster-body {
   animation: tearBody 0.5s cubic-bezier(0.45, 0, 0.85, 0.15) forwards;
-}
-.booster.tearing .tear-line {
-  animation: tearLine 0.5s ease forwards;
 }
 
 @keyframes tearTop {
@@ -694,18 +853,6 @@ const closeReveal = () => {
   }
   100% {
     transform: translateY(55px) scale(0.91);
-    opacity: 0;
-  }
-}
-
-@keyframes tearLine {
-  0% {
-    opacity: 1;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
     opacity: 0;
   }
 }
