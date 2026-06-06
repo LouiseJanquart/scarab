@@ -6,7 +6,20 @@ const RARITIES = [
   { rarity: "legendary", weight: 3 },
 ];
 
-// 1. Déterminer une rareté au hasard selon les probabilités
+// 1a. Tirer une rareté parmi rare, epic, legendary uniquement
+const RARITIES_GUARANTEED = RARITIES.filter((r) => r.rarity !== "common");
+
+function rollRarityAtLeastRare() {
+  const totalWeight = RARITIES_GUARANTEED.reduce((sum, r) => sum + r.weight, 0);
+  let random = Math.random() * totalWeight;
+  for (const r of RARITIES_GUARANTEED) {
+    if (random < r.weight) return r.rarity;
+    random -= r.weight;
+  }
+  return "rare"; // Sécurité
+}
+
+// 1b. Déterminer une rareté au hasard selon les probabilités normales
 function rollRarity() {
   const totalWeight = RARITIES.reduce((sum, r) => sum + r.weight, 0);
   let random = Math.random() * totalWeight;
@@ -25,22 +38,32 @@ function rollRarity() {
 // cardCount: le nombre de cartes par booster (3 par défaut)
 export function openBooster(availableCards, cardCount = 3) {
   const boosterResult = [];
+  const pickedIds = new Set();
 
   for (let i = 0; i < cardCount; i++) {
-    const rolledRarity = rollRarity();
+    // La première carte est garantie rare ou plus
+    const rolledRarity = i === 0 ? rollRarityAtLeastRare() : rollRarity();
 
-    // On filtre le catalogue pour ne garder que les insectes de la rareté tirée
-    let pool = availableCards.filter((c) => c.rarity === rolledRarity);
+    // On filtre par rareté ET on exclut les cartes déjà tirées dans ce booster
+    let pool = availableCards.filter(
+      (c) => c.rarity === rolledRarity && !pickedIds.has(c.id),
+    );
 
     // Si jamais une rareté est vide en BDD (ex: pas encore de légendaire créée),
     // on bascule sur les communes pour éviter un crash
     if (pool.length === 0) {
-      pool = availableCards.filter((c) => c.rarity === "common");
+      console.warn(
+        `[Booster] Aucune carte de rareté "${rolledRarity}" en BDD, fallback sur "common".`,
+      );
+      pool = availableCards.filter(
+        (c) => c.rarity === "common" && !pickedIds.has(c.id),
+      );
     }
 
     // On pioche un insecte au hasard dans le pool final
     const randomCard = pool[Math.floor(Math.random() * pool.length)];
     boosterResult.push(randomCard);
+    pickedIds.add(randomCard.id);
   }
 
   return boosterResult;

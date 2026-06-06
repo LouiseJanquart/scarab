@@ -8,8 +8,16 @@
       </p>
     </header>
 
+    <!-- État d'erreur -->
+    <div v-if="fetchError" class="empty-state">
+      <span class="empty-icon">⚠️</span>
+      <p class="empty-title">Erreur de chargement</p>
+      <p class="empty-subtitle">{{ fetchError }}</p>
+      <button class="cyber-button" @click="fetchCollection">RÉESSAYER</button>
+    </div>
+
     <!-- État vide -->
-    <div v-if="collection.length === 0" class="empty-state">
+    <div v-else-if="collection.length === 0" class="empty-state">
       <span class="empty-icon">🪲</span>
       <p class="empty-title">Aucun spécimen</p>
       <p class="empty-subtitle">
@@ -18,7 +26,7 @@
     </div>
 
     <!-- Grille de cartes -->
-    <div v-else class="deck-container">
+    <div v-else-if="!fetchError" class="deck-container">
       <div
         v-for="item in collection"
         :key="item.id"
@@ -42,10 +50,17 @@
 
 <script setup>
 const collection = ref([]);
+const fetchError = ref(null);
 
 const fetchCollection = async () => {
-  const res = await $fetch("/api/cards");
-  collection.value = res.cards;
+  fetchError.value = null;
+  try {
+    const res = await $fetch("/api/cards");
+    collection.value = res.cards;
+  } catch (err) {
+    fetchError.value =
+      err?.statusMessage || "Impossible de contacter le serveur.";
+  }
 };
 
 onMounted(fetchCollection);
