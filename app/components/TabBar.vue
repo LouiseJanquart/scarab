@@ -95,9 +95,14 @@ const route = useRoute();
   bottom: 0;
   left: 0;
   right: 0;
-  height: calc(49px + env(safe-area-inset-bottom));
+  /* 49px de tab bar HIG + home indicator */
+  height: calc(49px + env(safe-area-inset-bottom, 0px));
+  /* Les items sont alignés en haut de la barre, la safe area est sous eux */
   padding-top: 8px;
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  /* Safe area latérale (landscape) */
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   background: rgba(10, 10, 12, 0.88);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);

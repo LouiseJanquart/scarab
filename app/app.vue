@@ -10,6 +10,10 @@
 <script setup>
 useHead({
   meta: [
+    {
+      name: "viewport",
+      content: "width=device-width, initial-scale=1, viewport-fit=cover",
+    },
     { name: "apple-mobile-web-app-capable", content: "yes" },
     {
       name: "apple-mobile-web-app-status-bar-style",
@@ -61,8 +65,8 @@ body {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  /* espace pour la tab bar (49px) + safe area iOS */
-  padding-bottom: calc(49px + env(safe-area-inset-bottom));
+  /* Tab bar HIG (49px) + home indicator */
+  padding-bottom: calc(49px + env(safe-area-inset-bottom, 0px));
 }
 
 /* --- Bouton style Tech Minimaliste (partagé) --- */
