@@ -5,7 +5,6 @@
     </header>
 
     <div v-if="stats" class="stats-content">
-
       <!-- Bloc principal -->
       <section class="stat-section">
         <div class="stat-grid">
@@ -54,14 +53,20 @@
             <div class="rarity-row-header">
               <span class="rarity-name" :class="r.key">{{ r.label }}</span>
               <span class="rarity-counts">
-                {{ stats.pulled[r.key] }} tirées · {{ stats.unique[r.key] }} / {{ stats.catalog[r.key] }} uniques
+                {{ stats.pulled[r.key] }} tirées · {{ stats.unique[r.key] }} /
+                {{ stats.catalog[r.key] }} uniques
               </span>
             </div>
             <div class="progress-bar">
               <div
                 class="progress-fill"
                 :class="r.key"
-                :style="{ width: progressWidth(stats.unique[r.key], stats.catalog[r.key]) }"
+                :style="{
+                  width: progressWidth(
+                    stats.unique[r.key],
+                    stats.catalog[r.key],
+                  ),
+                }"
               />
             </div>
           </div>
@@ -74,19 +79,25 @@
         <div class="completion-block">
           <p class="completion-value">{{ completionPct }}%</p>
           <div class="progress-bar progress-bar--large">
-            <div class="progress-fill progress-fill--white" :style="{ width: completionPct + '%' }" />
+            <div
+              class="progress-fill progress-fill--white"
+              :style="{ width: completionPct + '%' }"
+            />
           </div>
-          <p class="completion-sub">{{ stats.totalUnique }} / {{ totalCatalog }} spécimens</p>
+          <p class="completion-sub">
+            {{ stats.totalUnique }} / {{ totalCatalog }} spécimens
+          </p>
         </div>
       </section>
-
     </div>
 
     <!-- État vide -->
     <div v-else-if="!loading" class="empty-state">
       <span class="empty-icon">📊</span>
       <p class="empty-title">Aucune donnée</p>
-      <p class="empty-subtitle">Ouvrez votre premier booster pour générer des statistiques.</p>
+      <p class="empty-subtitle">
+        Ouvrez votre premier booster pour générer des statistiques.
+      </p>
     </div>
   </div>
 </template>
@@ -97,9 +108,9 @@ const loading = ref(true);
 
 const rarities = [
   { key: "legendary", label: "LÉGENDAIRE" },
-  { key: "epic",      label: "ÉPIQUE" },
-  { key: "rare",      label: "RARE" },
-  { key: "common",    label: "COMMUNE" },
+  { key: "epic", label: "ÉPIQUE" },
+  { key: "rare", label: "RARE" },
+  { key: "common", label: "COMMUNE" },
 ];
 
 const totalCatalog = computed(() =>
@@ -138,7 +149,10 @@ onMounted(async () => {
 <style scoped>
 .stats-page {
   min-height: 100%;
-  padding: calc(env(safe-area-inset-top) + 3rem) 1.5rem 2rem;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 1rem);
+  padding-left: calc(env(safe-area-inset-left, 0px) + 1.5rem);
+  padding-right: calc(env(safe-area-inset-right, 0px) + 1.5rem);
+  padding-bottom: 2rem;
 }
 
 .page-header {
@@ -236,10 +250,18 @@ onMounted(async () => {
   color: #4a4e57;
 }
 
-.rarity-name.legendary { color: #e6c17b; }
-.rarity-name.epic      { color: #7b61a3; }
-.rarity-name.rare      { color: #5b8fd4; }
-.rarity-name.common    { color: #4a4e57; }
+.rarity-name.legendary {
+  color: #e6c17b;
+}
+.rarity-name.epic {
+  color: #7b61a3;
+}
+.rarity-name.rare {
+  color: #5b8fd4;
+}
+.rarity-name.common {
+  color: #4a4e57;
+}
 
 .rarity-counts {
   font-size: 0.55rem;
@@ -266,11 +288,21 @@ onMounted(async () => {
   transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.progress-fill.legendary { background-color: #e6c17b; }
-.progress-fill.epic      { background-color: #7b61a3; }
-.progress-fill.rare      { background-color: #5b8fd4; }
-.progress-fill.common    { background-color: #4a4e57; }
-.progress-fill--white    { background-color: #ffffff; }
+.progress-fill.legendary {
+  background-color: #e6c17b;
+}
+.progress-fill.epic {
+  background-color: #7b61a3;
+}
+.progress-fill.rare {
+  background-color: #5b8fd4;
+}
+.progress-fill.common {
+  background-color: #4a4e57;
+}
+.progress-fill--white {
+  background-color: #ffffff;
+}
 
 /* Complétion */
 .completion-block {

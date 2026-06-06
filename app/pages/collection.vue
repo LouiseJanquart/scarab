@@ -69,7 +69,12 @@ onMounted(fetchCollection);
 <style scoped>
 .collection-page {
   min-height: 100%;
-  padding: calc(env(safe-area-inset-top) + 3rem) 1.5rem 2rem;
+  /* safe-area-inset-top couvre la Dynamic Island/notch,
+     on ajoute 1rem de marge visuelle au-dessus du titre */
+  padding-top: calc(env(safe-area-inset-top, 0px) + 1rem);
+  padding-left: calc(env(safe-area-inset-left, 0px) + 1.5rem);
+  padding-right: calc(env(safe-area-inset-right, 0px) + 1.5rem);
+  padding-bottom: 2rem;
 }
 
 .page-header {

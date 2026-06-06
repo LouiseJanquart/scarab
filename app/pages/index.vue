@@ -583,13 +583,14 @@ const closeReveal = () => {
   align-items: center;
   justify-content: center;
   gap: 1.5rem;
-  padding: calc(env(safe-area-inset-top) + 1.5rem) 1.5rem 2rem;
+  /* padding latéral uniquement, le centrage vertical gère le reste */
+  padding: 0 1.5rem;
 }
 
 /* ── Status ── */
 .status-area {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 1.2rem);
+  top: calc(env(safe-area-inset-top, 0px) + 1rem);
   left: 0;
   right: 0;
   text-align: center;
@@ -606,7 +607,7 @@ const closeReveal = () => {
 
 .timer-block {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 1.2rem);
+  top: calc(env(safe-area-inset-top, 0px) + 1rem);
   left: 0;
   right: 0;
   display: flex;
@@ -1067,7 +1068,11 @@ const closeReveal = () => {
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  padding: 2rem 1.5rem;
+  /* Respecte la safe area sur tous les côtés */
+  padding: calc(env(safe-area-inset-top, 0px) + 1rem)
+    calc(env(safe-area-inset-right, 0px) + 1.5rem)
+    calc(env(safe-area-inset-bottom, 0px) + 49px + 1rem)
+    calc(env(safe-area-inset-left, 0px) + 1.5rem);
   cursor: pointer;
   transition:
     background-color 0.4s ease,
