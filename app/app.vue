@@ -9,6 +9,15 @@
 
 <script setup>
 useHead({
+  meta: [
+    { name: "apple-mobile-web-app-capable", content: "yes" },
+    {
+      name: "apple-mobile-web-app-status-bar-style",
+      content: "black-translucent",
+    },
+    { name: "apple-mobile-web-app-title", content: "Scarab" },
+    { name: "theme-color", content: "#08080a" },
+  ],
   link: [
     { rel: "preconnect", href: "https://fonts.googleapis.com" },
     { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" },
@@ -20,6 +29,7 @@ useHead({
       rel: "stylesheet",
       href: "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@48,300,0,0",
     },
+    { rel: "apple-touch-icon", href: "/icon-180.png" },
   ],
 });
 </script>
