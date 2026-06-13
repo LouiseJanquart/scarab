@@ -32,11 +32,18 @@
         :key="item.id"
         class="scarab-card"
         :class="item.rarity"
+        :image="item.image_url"
       >
         <span class="card-id">// {{ item.id }}</span>
         <span class="card-count">x{{ item.quantity }}</span>
         <div class="image-area">
-          <span class="beetle-icon">🪲</span>
+          <img
+            v-if="item.image_url"
+            :src="item.image_url"
+            :alt="`Image de ${item.name}`"
+            class="card-image"
+          />
+          <span v-if="!item.image_url" class="beetle-icon">🪲</span>
         </div>
         <div class="card-info">
           <h2 class="card-name">{{ item.name }}</h2>
@@ -95,6 +102,12 @@ onMounted(fetchCollection);
   letter-spacing: 0.1rem;
   margin: 0;
   text-transform: uppercase;
+}
+
+.card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 /* État vide */

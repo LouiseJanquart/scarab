@@ -180,7 +180,13 @@
                 >
                   <span class="card-id">// {{ card.id }}</span>
                   <div class="image-area">
-                    <span class="beetle-icon">🪲</span>
+                    <img
+                      v-if="card.image_url"
+                      :src="card.image_url"
+                      :alt="`Image de ${card.name}`"
+                      class="card-image"
+                    />
+                    <span v-if="!card.image_url" class="beetle-icon">🪲</span>
                   </div>
                   <div class="card-info">
                     <h2 class="card-name">{{ card.name }}</h2>
@@ -209,7 +215,13 @@
               <div class="scarab-card deck-card" :class="card.rarity">
                 <span class="card-id">// {{ card.id }}</span>
                 <div class="image-area">
-                  <span class="beetle-icon">🪲</span>
+                  <img
+                    v-if="card.image_url"
+                    :src="card.image_url"
+                    :alt="`Image de ${card.name}`"
+                    class="card-image"
+                  />
+                  <span v-if="!card.image_url" class="beetle-icon">🪲</span>
                 </div>
                 <div class="card-info">
                   <h2 class="card-name">{{ card.name }}</h2>
@@ -1164,6 +1176,12 @@ const closeReveal = () => {
   transform: rotateY(180deg);
   justify-content: center;
   gap: 0.75rem;
+}
+
+.card-image {
+  max-width: 100%;
+  max-height: 120px;
+  object-fit: contain;
 }
 
 .swipe-hint {

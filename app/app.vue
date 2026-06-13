@@ -133,7 +133,7 @@ body {
 }
 .image-area {
   width: 100%;
-  height: 75px;
+  height: 120px;
   display: flex;
   align-items: center;
   justify-content: center;
