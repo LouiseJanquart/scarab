@@ -8,7 +8,7 @@ Validé par Louis le 07/12/2026. Maquettes : Figma `z2sBHjlxpNglkT3Pf78Hwo`, pag
   - **Nom de l'espèce en vertical**, Syne ExtraBold, capitales, centré dans la bande. Taille réduite si besoin pour ne jamais déborder sur les ornements.
 - **Zone image** à droite, fond sombre avec grille fine.
   - **Insecte décalé vers la droite et grand** (pas centré sur la carte : moins dynamique). Il reste dans le cercle gradué, sans déborder sur les ornements.
-  - **Grand cercle gradué** autour de l'insecte. Il ne touche pas la règle de la bande : jonction par un trait pointillé et un repère.
+  - **Grand cercle gradué** autour de l'insecte. Il ne touche pas la règle de la bande : jonction par un trait pointillé et un repère. Les grosses graduations de la règle sont calées sur le centre du cercle, pour qu'une grosse graduation de la règle soit en face de la grosse graduation horizontale du cercle.
   - **Échelle en haut à gauche juste** : calculée par espèce à partir de la taille réelle (unité 2, 5, 10 ou 30 mm selon l'espèce). Formule de la maquette : longueur du corps dessiné ≈ 0,62 × hauteur de l'illustration ; à mesurer précisément par gravure à l'intégration.
   - Numéro de carte en haut à droite (Syne, contour seul).
 - **Bas** : nom scientifique, fiche (taille, habitat), rareté en toutes lettres, jauge de rareté en 1 à 4 barres.
