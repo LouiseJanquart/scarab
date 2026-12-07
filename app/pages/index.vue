@@ -174,28 +174,8 @@
           >
             <template v-if="stackPos === 0">
               <div class="card-3d-inner" :style="cardInnerStyle">
-                <div
-                  class="scarab-card deck-card card-face card-face-front"
-                  :class="card.rarity"
-                >
-                  <span class="card-id">// {{ card.id }}</span>
-                  <div class="image-area">
-                    <img
-                      v-if="card.image_url"
-                      :src="card.image_url"
-                      :alt="`Image de ${card.name}`"
-                      class="card-image"
-                    />
-                    <span v-if="!card.image_url" class="beetle-icon">🪲</span>
-                  </div>
-                  <div class="card-info">
-                    <h2 class="card-name">{{ card.name }}</h2>
-                    <p class="scientific-name">[{{ card.scientific_name }}]</p>
-                  </div>
-                  <div class="rarity-badge">
-                    {{ card.rarity.toUpperCase() }}
-                  </div>
-                  <p class="swipe-hint">← SWIPE →</p>
+                <div class="card-face card-face-front">
+                  <ScarabCard :card="card" :tilt="cardTilt" />
                 </div>
                 <div
                   class="scarab-card deck-card card-face card-face-back"
@@ -212,23 +192,7 @@
               </div>
             </template>
             <template v-else>
-              <div class="scarab-card deck-card" :class="card.rarity">
-                <span class="card-id">// {{ card.id }}</span>
-                <div class="image-area">
-                  <img
-                    v-if="card.image_url"
-                    :src="card.image_url"
-                    :alt="`Image de ${card.name}`"
-                    class="card-image"
-                  />
-                  <span v-if="!card.image_url" class="beetle-icon">🪲</span>
-                </div>
-                <div class="card-info">
-                  <h2 class="card-name">{{ card.name }}</h2>
-                  <p class="scientific-name">[{{ card.scientific_name }}]</p>
-                </div>
-                <div class="rarity-badge">{{ card.rarity.toUpperCase() }}</div>
-              </div>
+              <ScarabCard :card="card" />
             </template>
           </div>
         </div>
@@ -327,6 +291,12 @@ const visibleStack = computed(() =>
 );
 
 const currentCard = computed(() => boosterCards.value[currentCardIndex.value]);
+
+// Inclinaison normalisée (-1 à 1) pour la parallaxe de la carte
+const cardTilt = computed(() => ({
+  x: Math.max(-1, Math.min(1, tiltY.value / 18)),
+  y: Math.max(-1, Math.min(1, -tiltX.value / 12)),
+}));
 
 const cardInnerStyle = computed(() => ({
   transform: `rotateY(${liveRotation.value}deg)`,
@@ -1111,8 +1081,8 @@ const closeReveal = () => {
 /* Pile */
 .deck-stage {
   position: relative;
-  height: calc(260px + 3 * 14px);
-  width: 186px;
+  height: calc(335px + 3 * 14px);
+  width: 240px;
   margin-top: calc(3 * 14px);
   transform: scale(0.85);
   transition: transform 0.5s cubic-bezier(0.34, 1.2, 0.64, 1);
@@ -1126,8 +1096,8 @@ const closeReveal = () => {
   position: absolute;
   top: 0;
   left: 0;
-  width: 186px;
-  height: 260px;
+  width: 240px;
+  height: 335px;
   pointer-events: none;
 }
 
@@ -1176,23 +1146,21 @@ const closeReveal = () => {
   transform: rotateY(180deg);
   justify-content: center;
   gap: 0.75rem;
+  background: radial-gradient(circle at 50% 50%, #121317 0%, #040405 100%);
+  border: 1px solid #a0a6b0;
+  border-radius: 14px;
+}
+.card-face-back.rare {
+  border-color: #4fa3ff;
+}
+.card-face-back.epic {
+  border-color: #a774ff;
+}
+.card-face-back.legendary {
+  border-color: #e6c17b;
 }
 
-.card-image {
-  max-width: 100%;
-  max-height: 120px;
-  object-fit: contain;
-}
 
-.swipe-hint {
-  position: absolute;
-  bottom: 28px;
-  font-size: 0.45rem;
-  letter-spacing: 0.15rem;
-  color: #2a2e36;
-  font-weight: 700;
-  margin: 0;
-}
 
 .rarity-back {
   font-size: 0.5rem;

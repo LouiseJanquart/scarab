@@ -1,6 +1,7 @@
 import Database from "better-sqlite3";
 import { join } from "path";
 import { CATALOG } from "../utils/catalog";
+import { CARD_IMAGES, cardImageUrl } from "../utils/images";
 
 export default defineNitroPlugin((nitroApp) => {
   // Crée ou ouvre le fichier scarab.db à la racine du projet
@@ -70,4 +71,10 @@ export default defineNitroPlugin((nitroApp) => {
     seedAll();
     console.log(`[SQLite] Catalogue de ${CATALOG.length} cartes initialisé.`);
   }
+
+  // 5. Images des cartes : on (re)pose l'URL des gravures disponibles
+  const setImage = db.prepare("UPDATE cards SET image_url = ? WHERE id = ?");
+  db.transaction(() => {
+    for (const id of CARD_IMAGES) setImage.run(cardImageUrl(id), id);
+  })();
 });
