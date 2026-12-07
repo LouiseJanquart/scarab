@@ -17,8 +17,8 @@ Décidé par Louis le 07/12/2026. Maquettes : Figma `z2sBHjlxpNglkT3Pf78Hwo`, pa
 | Géode | Pas sûr |
 | Herbier néon | Retiré (beau rendu, mais pas retenu) |
 
-## À trancher
-- Couverture de la Saison 01 : laquelle des images « gros plan » (élytre ou aile vitrail) ?
+## Choix
+- Saison 01 : **élytre irisée** (validé le 07/12). Banque de gros plans pour la suite : aile vitrail, antenne, antenne en éventail, œil composé, tête de face, mandibules, patte, corne, pronotum.
 
 ## Pistes écartées (ne pas refaire)
 Insecte vedette ou petits insectes sur le paquet, glyphe d'insecte simplifié, point d'interrogation, boussole ou rosace, éventail de cartes, grille de cases, dorures et style art déco, paquet traité comme une interface ou un écran.
