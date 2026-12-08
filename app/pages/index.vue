@@ -661,13 +661,14 @@ const revealCard = async (dir = 1) => {
   // Flip 3D (450 ms) ; l'insecte décolle 100 ms après
   phase.value = "flipping";
   liveRotation.value = dir < 0 ? 360 : 0;
-  await wait(450);
+  // L'insecte décolle pendant que la face apparaît
+  await wait(150);
+  insectShown.value = true;
+  await wait(300);
   phase.value = "up";
   if (rarity === "legendary") vibrate([60, 40, 120]);
   else if (rarity === "epic") vibrate([40, 30, 60]);
   else if (rarity === "rare") vibrate(25);
-  await wait(100);
-  insectShown.value = true;
 };
 
 // Passer à la carte suivante (la carte part dans le sens du geste)
@@ -1093,11 +1094,11 @@ const goToCollection = () => {
 
 .booster-brand {
   font-family: "Syne", sans-serif;
-  font-size: 3.2em;
+  font-size: 2.35em;
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.05;
   color: #ffffff;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-align: center;
   text-shadow: 0 0 14px rgba(60, 249, 138, 0.55);
 }
@@ -1545,30 +1546,22 @@ const goToCollection = () => {
   }
 }
 
-/* L'insecte décolle de la carte 100 ms après le flip */
-.card-face-front :deep(.sc-insect) {
-  opacity: 0;
-}
-/* Pas de « forwards » : une animation qui reste figée sur sa fin garde
-   l'insecte en calque animé, et sous l'inclinaison 3D Chrome dessine
-   alors toute la carte en basse résolution (textes flous). L'état final
-   est posé en CSS, l'animation se termine vraiment. */
+/* L'insecte est sur la carte dès le départ ; au flip il « décolle » d'un
+   petit rebond. Pas de « forwards » : une animation figée sur sa fin garde
+   l'insecte en calque animé, et sous l'inclinaison 3D Chrome dessine alors
+   toute la carte en basse résolution (textes flous). */
 .card-face--lifted :deep(.sc-insect) {
-  opacity: 1;
-  animation: insectLift 0.45s cubic-bezier(0.34, 1.5, 0.64, 1) backwards;
+  animation: insectLift 0.45s cubic-bezier(0.34, 1.5, 0.64, 1);
 }
 
 @keyframes insectLift {
   0% {
-    opacity: 0;
-    transform: scale(0.86);
+    transform: scale(0.92);
   }
   60% {
-    opacity: 1;
     transform: scale(1.05);
   }
   100% {
-    opacity: 1;
     transform: scale(1);
   }
 }
