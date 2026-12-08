@@ -6,8 +6,22 @@ const RARITIES = [
   { rarity: "legendary", weight: 3 },
 ];
 
+// Probabilités affichées avant l'achat d'un booster (exigence Apple et Google).
+// Carte 1 : rare ou mieux garanti ; cartes 2 à 5 : probabilités normales.
+const pct = (list, r) =>
+  Math.round((r.weight / list.reduce((s, x) => s + x.weight, 0)) * 1000) / 10;
+
 // 1a. Tirer une rareté parmi rare, epic, legendary uniquement
 const RARITIES_GUARANTEED = RARITIES.filter((r) => r.rarity !== "common");
+
+export const BOOSTER_ODDS = {
+  cardsPerBooster: 5,
+  firstCard: RARITIES_GUARANTEED.map((r) => ({
+    rarity: r.rarity,
+    percent: pct(RARITIES_GUARANTEED, r),
+  })),
+  otherCards: RARITIES.map((r) => ({ rarity: r.rarity, percent: pct(RARITIES, r) })),
+};
 
 function rollRarityAtLeastRare() {
   const totalWeight = RARITIES_GUARANTEED.reduce((sum, r) => sum + r.weight, 0);

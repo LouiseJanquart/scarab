@@ -16,12 +16,17 @@ export default defineEventHandler(async (event) => {
   // Nombre de boosters déjà ouverts aujourd'hui
   const isToday = state.booster_date === todayStr;
   const openedToday = isToday ? parseInt(state.booster_count ?? "0", 10) : 0;
-  const remaining = Math.max(0, MAX_BOOSTERS_PER_DAY - openedToday);
+  const free = Math.max(0, MAX_BOOSTERS_PER_DAY - openedToday);
+  // Boosters achetés : ils servent une fois les gratuits du jour épuisés
+  const bonus = Math.max(0, parseInt(state.bonus_boosters ?? "0", 10));
+  const remaining = free + bonus;
 
   if (method === "GET") {
     return {
       canOpen: remaining > 0,
       remaining,
+      free,
+      bonus,
       max: MAX_BOOSTERS_PER_DAY,
     };
   }
@@ -40,9 +45,14 @@ export default defineEventHandler(async (event) => {
     const updates = {};
     const getState = (key) => updates[key] ?? state[key] ?? null;
 
-    // Compteur quotidien
-    updates.booster_date = todayStr;
-    updates.booster_count = String(openedToday + 1);
+    // Compteur quotidien (gratuits d'abord), sinon on consomme un booster acheté
+    const usesBonus = free === 0;
+    if (usesBonus) {
+      updates.bonus_boosters = String(bonus - 1);
+    } else {
+      updates.booster_date = todayStr;
+      updates.booster_count = String(openedToday + 1);
+    }
 
     // Total boosters ouverts à vie
     updates.stat_total_boosters = String(
@@ -119,6 +129,8 @@ export default defineEventHandler(async (event) => {
       success: true,
       booster,
       remaining: remaining - 1,
+      free: usesBonus ? 0 : free - 1,
+      bonus: usesBonus ? bonus - 1 : bonus,
     };
   }
 });

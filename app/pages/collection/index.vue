@@ -2,7 +2,10 @@
   <div class="collection-page">
     <header class="page-header">
       <h1 class="large-title">COLLECTION</h1>
-      <p class="count-label">{{ ownedCount }} / {{ catalog.length || 100 }}</p>
+      <p class="count-label">
+        {{ ownedCount }} / {{ catalog.length || 100 }}
+        <span v-if="shop" class="pollen-label">· {{ shop.pollen.balance }} POLLEN</span>
+      </p>
       <div class="progress" role="progressbar" :aria-valuenow="ownedCount" :aria-valuemax="catalog.length">
         <div class="progress-fill" :style="{ width: `${progress}%` }" />
       </div>
@@ -47,13 +50,42 @@
             <ScarabCard :card="slot.card" />
             <span v-if="slot.card.quantity > 1" class="slot-count">×{{ slot.card.quantity }}</span>
           </button>
-          <div v-else class="slot slot--empty" :aria-label="`${slot.id} non trouvée`">
+          <button
+            v-else
+            type="button"
+            class="slot slot--empty"
+            :aria-label="`${slot.id} non trouvée : acheter cette carte`"
+            @click="openBuy(slot.id)"
+          >
             <span class="slot-q">?</span>
+            <span v-if="shop" class="slot-price">{{ priceOf(slot.rarity) }}</span>
             <span class="slot-id">// {{ slot.id }}</span>
-          </div>
+          </button>
         </template>
       </div>
     </template>
+
+    <!-- Case vide touchée : la carte exacte, son prix, et l'achat -->
+    <BuySheet
+      :open="!!buy.card"
+      kicker="// CARTE MANQUANTE"
+      :title="buy.card?.name || ''"
+      :subtitle="buy.card ? `${buy.card.scientific_name} · ${RARITY_LABELS[buy.card.rarity]}\nTU REÇOIS EXACTEMENT CETTE CARTE` : ''"
+      :price="buy.card ? priceOf(buy.card.rarity) : ''"
+      :available="!!shop?.payments.available"
+      :simulated="shop?.payments.provider === 'simulated'"
+      :busy="buy.busy"
+      :error="buy.error"
+      :pollen-price="buy.card && shop ? shop.pollen.cardCost[buy.card.rarity] : null"
+      :pollen-balance="shop?.pollen.balance ?? 0"
+      @close="closeBuy"
+      @confirm="confirmBuy('simulated')"
+      @confirm-pollen="confirmBuy('pollen')"
+    >
+      <div v-if="buy.card" class="buy-card">
+        <ScarabCard :card="buy.card" />
+      </div>
+    </BuySheet>
 
     <!-- Carte touchée : elle s'avance en grand au centre, fond assombri -->
     <Teleport to="body">
@@ -73,6 +105,21 @@
           <p class="zoom-meta">
             // OBTENUE ×{{ zoom.card.quantity }}<template v-if="obtainedOn"> · {{ obtainedOn }}</template>
           </p>
+          <!-- Doubles : on peut les détruire pour du pollen (on garde toujours un exemplaire) -->
+          <div v-if="zoom.card.quantity > 1 && shop" class="dismantle" @click.stop>
+            <button class="dismantle-btn" :disabled="dismantling" @click="dismantle(1)">
+              DÉTRUIRE UN DOUBLE · +{{ shop.pollen.fromDuplicate[zoom.card.rarity] }} POLLEN
+            </button>
+            <button
+              v-if="zoom.card.quantity > 2"
+              class="dismantle-btn dismantle-btn--all"
+              :disabled="dismantling"
+              @click="dismantle('all')"
+            >
+              LES {{ zoom.card.quantity - 1 }} DOUBLES · +{{ (zoom.card.quantity - 1) * shop.pollen.fromDuplicate[zoom.card.rarity] }}
+            </button>
+          </div>
+          <p v-if="dismantleMsg" class="dismantle-msg">{{ dismantleMsg }}</p>
         </div>
       </div>
     </Teleport>
@@ -104,7 +151,7 @@ const progress = computed(() =>
 const slots = computed(() =>
   catalog.value
     .filter((c) => filter.value === "all" || c.rarity === filter.value)
-    .map((c) => ({ id: c.id, card: owned.value.get(c.id) || null })),
+    .map((c) => ({ id: c.id, rarity: c.rarity, card: owned.value.get(c.id) || null })),
 );
 
 const fetchCollection = async () => {
@@ -120,6 +167,55 @@ const fetchCollection = async () => {
 };
 
 onMounted(fetchCollection);
+
+// ── Achat d'une carte manquante (contenu connu, autorisé partout) ──
+const RARITY_LABELS = {
+  common: "COMMUNE",
+  rare: "RARE",
+  epic: "ÉPIQUE",
+  legendary: "LÉGENDAIRE",
+};
+const shop = ref(null);
+const payments = usePayments();
+const buy = reactive({ card: null, busy: false, error: "" });
+
+const fetchShop = async () => {
+  try {
+    shop.value = await api("/api/shop");
+  } catch {
+    shop.value = null;
+  }
+};
+onMounted(fetchShop);
+
+const priceOf = (rarity) =>
+  shop.value ? formatPrice(shop.value.cardPrices[rarity], shop.value.currency) : "";
+
+const openBuy = (id) => {
+  const card = catalog.value.find((c) => c.id === id);
+  if (!card) return;
+  buy.card = card;
+  buy.error = "";
+};
+
+const closeBuy = () => {
+  if (buy.busy) return;
+  buy.card = null;
+};
+
+const confirmBuy = async (provider) => {
+  buy.busy = true;
+  buy.error = "";
+  try {
+    await payments.buy({ productId: "card", cardId: buy.card.id }, provider);
+    await Promise.all([fetchCollection(), fetchShop()]);
+    buy.busy = false;
+    buy.card = null;
+  } catch (e) {
+    buy.error = e?.statusMessage || e?.data?.statusMessage || "Achat impossible.";
+    buy.busy = false;
+  }
+};
 
 // ── Carte en grand ──
 // La carte part de sa case (position mesurée) et glisse jusqu'au centre.
@@ -154,7 +250,32 @@ const obtainedOn = computed(() => {
   return d ? new Date(d).toLocaleDateString("fr-FR") : "";
 });
 
+// ── Détruire des doubles pour du pollen ──
+const dismantling = ref(false);
+const dismantleMsg = ref("");
+const dismantle = async (count) => {
+  if (!zoom.card) return;
+  dismantling.value = true;
+  dismantleMsg.value = "";
+  try {
+    const res = await api("/api/shop/dismantle", {
+      method: "POST",
+      body: { cardId: zoom.card.id, count },
+    });
+    zoom.card.quantity = res.quantity;
+    const c = collection.value.find((x) => x.id === zoom.card.id);
+    if (c) c.quantity = res.quantity;
+    if (shop.value) shop.value.pollen.balance = res.pollen;
+    dismantleMsg.value = `+${res.gained} POLLEN`;
+  } catch (e) {
+    dismantleMsg.value = e?.statusMessage || "Impossible.";
+  } finally {
+    dismantling.value = false;
+  }
+};
+
 const openZoom = (card, e) => {
+  dismantleMsg.value = "";
   requestGyro();
   const r = e.currentTarget.getBoundingClientRect();
   zoom.from = { left: r.left, top: r.top, width: r.width };
@@ -318,6 +439,12 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 }
 
 .slot--empty {
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.2s ease, transform 0.15s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -331,6 +458,66 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
   font-weight: 800;
   font-size: 1.8rem;
   color: #2a2d33;
+}
+
+.pollen-label {
+  color: #3cf98a;
+}
+
+.dismantle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+
+.dismantle-btn {
+  padding: 0.7rem 0.8rem;
+  font-family: "Space Mono", monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #3cf98a;
+  background: rgba(60, 249, 138, 0.06);
+  border: 1px solid #3cf98a88;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.dismantle-btn--all {
+  color: #a0a4ad;
+  border-color: #3a3f47;
+  background: transparent;
+}
+.dismantle-btn:disabled {
+  opacity: 0.5;
+}
+
+.dismantle-msg {
+  margin: 0.5rem 0 0;
+  font-family: "Space Mono", monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  color: #3cf98a;
+}
+
+.slot--empty:active {
+  transform: scale(0.96);
+  border-color: #3cf98a66;
+}
+
+.slot-price {
+  margin-top: 0.3rem;
+  font-family: "Space Mono", monospace;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #3cf98a;
+  opacity: 0.75;
+}
+
+.buy-card {
+  width: min(210px, 52vw);
+  margin: 0.4rem 0 0.2rem;
 }
 
 .slot-id {
