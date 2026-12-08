@@ -27,29 +27,9 @@
 
     <!-- Grille de cartes -->
     <div v-else-if="!fetchError" class="deck-container">
-      <div
-        v-for="item in collection"
-        :key="item.id"
-        class="scarab-card"
-        :class="item.rarity"
-        :image="item.image_url"
-      >
-        <span class="card-id">// {{ item.id }}</span>
-        <span class="card-count">x{{ item.quantity }}</span>
-        <div class="image-area">
-          <img
-            v-if="item.image_url"
-            :src="item.image_url"
-            :alt="`Image de ${item.name}`"
-            class="card-image"
-          />
-          <span v-if="!item.image_url" class="beetle-icon">🪲</span>
-        </div>
-        <div class="card-info">
-          <h2 class="card-name">{{ item.name }}</h2>
-          <p class="scientific-name">[{{ item.scientific_name }}]</p>
-        </div>
-        <div class="rarity-badge">{{ item.rarity.toUpperCase() }}</div>
+      <div v-for="item in collection" :key="item.id" class="coll-card">
+        <ScarabCard :card="item" />
+        <span v-if="item.quantity > 1" class="coll-count">x{{ item.quantity }}</span>
       </div>
     </div>
   </div>
@@ -104,10 +84,22 @@ onMounted(fetchCollection);
   text-transform: uppercase;
 }
 
-.card-image {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.coll-card {
+  position: relative;
+  width: 124px;
+}
+
+.coll-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-family: "Space Mono", monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #08080a;
+  background-color: #ffffff;
+  padding: 1px 5px;
+  border-radius: 3px;
 }
 
 /* État vide */
