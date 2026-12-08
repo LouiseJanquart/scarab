@@ -76,7 +76,7 @@
       <text x="70" y="32.5" class="sc-mono sc-mono--bold sc-label" :fill="color">S01 // SPÉCIMEN</text>
       <text x="306" y="60" text-anchor="end" class="sc-number" fill="none" :stroke="color">{{ number }}</text>
 
-      <!-- Échelle à la taille réelle (seulement si la taille de l'espèce est connue) -->
+      <!-- Échelle à la taille réelle (« — mm » tant que la taille de l'espèce est inconnue) -->
       <template v-if="scale">
         <path
           :d="`M71 52H${71 + scale.px}M71 48V56M${71 + scale.px / 2} 50V54M${71 + scale.px} 48V56`"
@@ -204,7 +204,9 @@ const habitatLabel = computed(() => props.card.habitat || "—");
 const scale = computed(() => {
   const { size_min: a, size_max: b } = props.card;
   const mm = a && b ? (a + b) / 2 : a || b;
-  if (!mm) return null;
+  // Sans taille connue : la règle garde sa place et sa longueur type,
+  // mais n'affiche pas de valeur (on n'invente pas une échelle fausse).
+  if (!mm) return { unit: "—", px: 50 };
   const pxPerMm = (0.62 * 226) / mm;
   const units = [1, 2, 5, 10, 20, 30, 50];
   let best = units[0];
