@@ -1,21 +1,21 @@
-export default defineEventHandler(() => {
-  const db = useNitroApp().db;
+import { CARDS_BY_ID } from "../utils/cards";
+import { usePlayer } from "../utils/db";
 
-  // ON RENVOIE LA COLLECTION ACTUELLE REELLE DU JOUEUR (Gestion des doubles)
-  // On fait une jointure SQL pour lier la collection aux détails des cartes
-  const playerCollection = db
-    .prepare(
-      `
-    SELECT c.*, uc.quantity 
-    FROM user_collection uc
-    JOIN cards c ON uc.card_id = c.id
-    ORDER BY c.id ASC
-  `,
-    )
-    .all();
+export default defineEventHandler(async (event) => {
+  const { db, playerId } = await usePlayer(event);
+
+  // Collection réelle du joueur (gestion des doubles), avec le détail des cartes
+  const rows = await db`
+    SELECT card_id, quantity FROM collection
+    WHERE player_id = ${playerId}
+    ORDER BY card_id ASC`;
+
+  const cards = rows
+    .filter((r) => CARDS_BY_ID.has(r.card_id))
+    .map((r) => ({ ...CARDS_BY_ID.get(r.card_id), quantity: r.quantity }));
 
   return {
     success: true,
-    cards: playerCollection,
+    cards,
   };
 });

@@ -36,13 +36,14 @@
 </template>
 
 <script setup>
+const api = useApi();
 const collection = ref([]);
 const fetchError = ref(null);
 
 const fetchCollection = async () => {
   fetchError.value = null;
   try {
-    const res = await $fetch("/api/cards");
+    const res = await api("/api/cards");
     collection.value = res.cards;
   } catch (err) {
     fetchError.value =

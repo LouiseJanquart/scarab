@@ -1,10 +1,13 @@
-export default defineEventHandler(() => {
-  const db = useNitroApp().db;
+import { CARDS, CARDS_BY_ID } from "../utils/cards";
+import { usePlayer, getPlayerState } from "../utils/db";
 
-  const get = (key) =>
-    db.prepare("SELECT value FROM user_state WHERE key = ?").get(key)?.value ?? null;
+export default defineEventHandler(async (event) => {
+  const { db, playerId } = await usePlayer(event);
 
-  // Stats depuis user_state
+  const state = await getPlayerState(db, playerId);
+  const get = (key) => state[key] ?? null;
+
+  // Stats depuis l'état du joueur
   const totalBoosters  = parseInt(get("stat_total_boosters")   ?? "0", 10);
   const streak         = parseInt(get("stat_streak")           ?? "0", 10);
   const bestStreak     = parseInt(get("stat_best_streak")      ?? "0", 10);
@@ -16,26 +19,22 @@ export default defineEventHandler(() => {
   const totalPulled    = pulledCommon + pulledRare + pulledEpic + pulledLegendary;
 
   // Stats depuis la collection
-  const collectionRows = db.prepare(`
-    SELECT c.rarity, uc.quantity
-    FROM user_collection uc
-    JOIN cards c ON uc.card_id = c.id
-  `).all();
+  const collectionRows = (
+    await db`SELECT card_id, quantity FROM collection WHERE player_id = ${playerId}`
+  ).filter((r) => CARDS_BY_ID.has(r.card_id));
 
   const totalUnique    = collectionRows.length;
   const totalDuplicates= collectionRows.reduce((sum, r) => sum + Math.max(0, r.quantity - 1), 0);
 
   const uniqueByRarity = { common: 0, rare: 0, epic: 0, legendary: 0 };
   for (const row of collectionRows) {
-    if (uniqueByRarity[row.rarity] !== undefined) uniqueByRarity[row.rarity]++;
+    const rarity = CARDS_BY_ID.get(row.card_id).rarity;
+    if (uniqueByRarity[rarity] !== undefined) uniqueByRarity[rarity]++;
   }
 
   // Catalogue total
-  const catalogRows = db.prepare(`
-    SELECT rarity, COUNT(*) as total FROM cards GROUP BY rarity
-  `).all();
   const catalogTotal = { common: 0, rare: 0, epic: 0, legendary: 0 };
-  for (const row of catalogRows) catalogTotal[row.rarity] = row.total;
+  for (const card of CARDS) catalogTotal[card.rarity] = (catalogTotal[card.rarity] ?? 0) + 1;
 
   return {
     totalBoosters,
