@@ -319,9 +319,7 @@ const slotStyle = (stackPos) => {
   };
 };
 
-const {
-  public: { isDev },
-} = useRuntimeConfig();
+const isDev = useDevMode();
 
 const fetchStatus = async () => {
   const res = await api("/api/booster");

@@ -42,7 +42,9 @@ En mode développement, un bouton **DEV** apparaît en haut à droite de l'app. 
 - débloquer toutes les cartes du catalogue ;
 - tout réinitialiser d'un coup.
 
-Ces actions passent par `POST /api/dev/reset`, qui répond 403 hors de `npm run dev`. Le bouton n'existe pas dans un build de production.
+Ces actions passent par `POST /api/dev/reset`, qui répond 403 hors de `npm run dev`, sauf avec la bonne clé.
+
+En ligne : ouvrir l'app avec `?dev=CLÉ` (la clé est la variable `DEV_KEY` du site Netlify). La clé reste dans le navigateur et le bouton DEV apparaît ; `?dev=off` l'enlève. Le panneau n'agit que sur le joueur de cet appareil.
 
 ## Base de données
 
