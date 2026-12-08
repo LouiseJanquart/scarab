@@ -1,0 +1,4 @@
+# Build complet (pages + API en fonctions Netlify), pas un simple export statique
+[build]
+  command = "npm run build"
+  publish = "dist"

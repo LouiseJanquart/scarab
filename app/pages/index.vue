@@ -209,6 +209,7 @@
 </template>
 
 <script setup>
+const api = useApi();
 const remaining = ref(0);
 const max = ref(5);
 const isTearing = ref(false);
@@ -323,13 +324,13 @@ const {
 } = useRuntimeConfig();
 
 const fetchStatus = async () => {
-  const res = await $fetch("/api/booster");
+  const res = await api("/api/booster");
   remaining.value = res.remaining;
   max.value = res.max;
 };
 
 const devResetBoosters = async () => {
-  await $fetch("/api/dev/reset", {
+  await api("/api/dev/reset", {
     method: "POST",
     body: { target: "boosters" },
   });
@@ -413,7 +414,7 @@ const tearOpen = async () => {
   const tearWait = new Promise((resolve) => setTimeout(resolve, 600));
 
   try {
-    const res = await $fetch("/api/booster", { method: "POST" });
+    const res = await api("/api/booster", { method: "POST" });
     if (res.success) {
       boosterCards.value = res.booster;
       currentCardIndex.value = 0;

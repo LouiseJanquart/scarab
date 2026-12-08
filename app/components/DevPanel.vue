@@ -31,6 +31,7 @@
 </template>
 
 <script setup>
+const api = useApi();
 const {
   public: { isDev },
 } = useRuntimeConfig();
@@ -57,7 +58,7 @@ const run = async (action) => {
   busy.value = true;
   message.value = "";
   try {
-    await $fetch("/api/dev/reset", {
+    await api("/api/dev/reset", {
       method: "POST",
       body: { target: action.target },
     });

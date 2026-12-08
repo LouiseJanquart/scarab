@@ -7,6 +7,8 @@
 //   - "stats"      → remet les statistiques à zéro (boosters ouverts, séries, tirages)
 //   - "fill"       → donne un exemplaire de chaque carte du catalogue
 //   - "all"        → tout réinitialiser (boosters + collection + stats)
+import { CARDS } from "../../utils/cards";
+import { usePlayer } from "../../utils/db";
 
 const TARGETS = ["boosters", "collection", "stats", "fill", "all"];
 
@@ -23,29 +25,33 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const db = useNitroApp().db;
+  const { db, playerId } = await usePlayer(event);
+  const queries = [];
 
-  const resetBoosters = () =>
-    db
-      .prepare("DELETE FROM user_state WHERE key IN ('booster_date', 'booster_count')")
-      .run();
-  const resetCollection = () => db.prepare("DELETE FROM user_collection").run();
-  const resetStats = () =>
-    db.prepare("DELETE FROM user_state WHERE key LIKE 'stat\\_%' ESCAPE '\\'").run();
-  const fillCollection = () =>
-    db
-      .prepare(
-        `INSERT OR IGNORE INTO user_collection (card_id, quantity, unlocked_at)
-         SELECT id, 1, ? FROM cards`,
-      )
-      .run(new Date().toISOString());
+  if (target === "boosters" || target === "all") {
+    queries.push(db`
+      DELETE FROM player_state
+      WHERE player_id = ${playerId} AND key IN ('booster_date', 'booster_count')`);
+  }
+  if (target === "collection" || target === "all") {
+    queries.push(db`DELETE FROM collection WHERE player_id = ${playerId}`);
+  }
+  if (target === "stats" || target === "all") {
+    queries.push(db`
+      DELETE FROM player_state
+      WHERE player_id = ${playerId} AND key LIKE 'stat\_%'`);
+  }
+  if (target === "fill") {
+    const now = new Date().toISOString();
+    for (const card of CARDS) {
+      queries.push(db`
+        INSERT INTO collection (player_id, card_id, quantity, unlocked_at)
+        VALUES (${playerId}, ${card.id}, 1, ${now})
+        ON CONFLICT (player_id, card_id) DO NOTHING`);
+    }
+  }
 
-  db.transaction(() => {
-    if (target === "boosters" || target === "all") resetBoosters();
-    if (target === "collection" || target === "all") resetCollection();
-    if (target === "stats" || target === "all") resetStats();
-    if (target === "fill") fillCollection();
-  })();
+  await db.transaction(queries);
 
   return { success: true, target };
 });

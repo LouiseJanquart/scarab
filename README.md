@@ -2,7 +2,7 @@
 
 Application mobile-first de collection de cartes d'insectes. Ouvrez des boosters, découvrez des spécimens et constituez votre index entomologique.
 
-Construit avec **Nuxt 4**, **Vue 3** et **SQLite** (better-sqlite3).
+Construit avec **Nuxt 4**, **Vue 3** et **Postgres Neon** (@neondatabase/serverless).
 
 ## Fonctionnalités
 
@@ -18,7 +18,7 @@ Construit avec **Nuxt 4**, **Vue 3** et **SQLite** (better-sqlite3).
 | Framework       | Nuxt 4 (SSR désactivé, SPA) |
 | UI              | Vue 3, CSS natif            |
 | Serveur         | Nitro (intégré Nuxt)        |
-| Base de données | SQLite via better-sqlite3   |
+| Base de données | Postgres Neon (projet « scarab ») |
 
 ## Installation
 
@@ -46,13 +46,12 @@ Ces actions passent par `POST /api/dev/reset`, qui répond 403 hors de `npm run 
 
 ## Base de données
 
-La base SQLite (`scarab.db`) est créée automatiquement à la racine du projet au premier démarrage. Le catalogue de 12 cartes (Saison 01) est seedé automatiquement s'il est absent.
+Postgres sur Neon (projet « scarab » : branche `main` pour le site en ligne, branche `dev` pour travailler en local).
+Copier `.env.example` en `.env` et y mettre la chaîne de connexion de la branche `dev` (console Neon, bouton « Connect »).
+Les tables (`players`, `collection`, `player_state`) sont créées automatiquement au premier appel.
+Le catalogue des cartes vit dans le code (`server/utils/catalog.js`), pas dans la base.
 
-Pour repartir d'une base vierge :
-
-```bash
-rm scarab.db
-```
+Chaque appareil a un joueur anonyme (identifiant gardé dans le navigateur, envoyé dans l'en-tête `x-player-id`).
 
 ## Structure
 
@@ -68,10 +67,10 @@ server/
   api/
     booster.js       # GET/POST ouverture de booster
     cards.js         # GET collection du joueur
-  plugins/
-    sqlite.js        # Initialisation DB + seeding
   utils/
     booster.js       # Logique de tirage (raretés)
+    db.js            # Connexion Neon, tables, joueur
+    cards.js         # Catalogue servi depuis le code
 ```
 
 ## Production
