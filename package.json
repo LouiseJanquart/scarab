@@ -6,16 +6,28 @@
     "build": "nuxt build",
     "dev": "TMPDIR=.nuxt nuxt dev",
     "generate": "nuxt generate",
+    "build:app": "NUXT_NATIVE=1 nuxt generate && cap sync",
+    "app:ios": "npm run build:app && cap open ios",
+    "app:android": "npm run build:app && cap open android",
+    "app:assets": "capacitor-assets generate --ios --android --iconBackgroundColor \"#08080a\" --iconBackgroundColorDark \"#08080a\" --splashBackgroundColor \"#08080a\" --splashBackgroundColorDark \"#08080a\"",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/splash-screen": "^8.0.2",
     "@neondatabase/serverless": "^1.0.2",
     "nuxt": "^4.4.7",
     "vue": "^3.5.35",
     "vue-router": "^5.1.0"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
     "@vite-pwa/nuxt": "^1.1.1"
   }
 }

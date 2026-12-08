@@ -1,6 +1,6 @@
 // Appels à l'API avec l'identifiant du joueur anonyme.
 // L'identifiant est créé au premier lancement et gardé dans le téléphone.
-const PLAYER_KEY = "scarab-player-id";
+export const PLAYER_KEY = "scarab-player-id";
 
 function newId() {
   if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
@@ -20,9 +20,12 @@ export function usePlayerId() {
 }
 
 export function useApi() {
+  // Dans l'app des stores, les pages sont dans le téléphone : l'API est celle du site en ligne.
+  const { apiBase } = useRuntimeConfig().public;
   return (url, opts = {}) =>
     $fetch(url, {
       ...opts,
+      ...(apiBase ? { baseURL: apiBase } : {}),
       headers: {
         ...(opts.headers || {}),
         "x-player-id": usePlayerId(),

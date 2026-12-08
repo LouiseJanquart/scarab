@@ -36,6 +36,15 @@ export function setDevPaidBoosters(on) {
   else localStorage.removeItem(PAID_KEY);
 }
 
+// ── Euros affichés ? ──
+// Dans l'app des stores, pas de prix en euros tant que les vrais achats intégrés
+// (StoreKit / Play Billing) ne sont pas branchés : Apple et Google refusent un prix
+// payable hors de leur système, et un bouton « bientôt disponible ». Le pollen reste.
+// Le mode dev les garde, pour tester.
+export function useEurosShown() {
+  return !isNativeApp() || useDevMode();
+}
+
 // ── Prix ──
 export function formatPrice(cents, currency = "EUR") {
   return new Intl.NumberFormat("fr-BE", { style: "currency", currency }).format(cents / 100);
