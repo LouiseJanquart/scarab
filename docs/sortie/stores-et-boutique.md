@@ -1,6 +1,9 @@
 # Mundus Minor : sortie sur l'App Store et Google Play, boutique
 
-Cadrage du 08/12/2026. Pas de code. Statut : **à valider par Louis** (le modèle de boutique surtout).
+Cadrage du 08/12/2026. Pas de code.
+
+> **Décision de Louis (08/12/2026)** : boosters payants et cartes individuelles en vente partout, **sauf en Belgique** où seules les cartes individuelles sont en vente (pas de booster payant). Pas de monnaie gagnée en jeu pour l'instant.
+> Conditions : les boosters payants hors Belgique ne sont activés qu'**après l'avis d'un avocat** (section 2 bis), avec les probabilités affichées avant l'achat (règles Apple et Google). La boutique est construite par pays dès le départ ; au lancement, si l'avis n'est pas encore là, elle démarre avec les cartes seules partout.
 
 Ce que veut Louis : publier l'app sur les deux stores, jeu gratuit, avec une boutique pour acheter plus de boosters et débloquer les saisons passées.
 
@@ -192,9 +195,9 @@ Les étapes 3 à 6 sont du code, à faire une par une dans l'onglet Code, après
 
 ## 9. Décisions à prendre par Louis
 
-- [ ] Modèle de boutique : recommandation = boosters gratuits seulement + boutique à contenu connu (saisons en coffret, cartes au choix, cosmétiques).
+- [x] Modèle de boutique : boosters payants + cartes individuelles hors Belgique, cartes individuelles seules en Belgique (décision du 08/12).
 - [ ] Statut : indépendant complémentaire (si activité principale ailleurs), ou Smart si la coopérative confirme que c'est possible.
-- [ ] Boutique par pays (boosters payants hors Belgique) : plus tard, après avis d'un avocat, ou jamais.
+- [ ] Avis d'un avocat sur la vente de boosters payants hors Belgique par un opérateur belge, avant de les activer.
 - [ ] Compte développeur personnel ou organisation.
 
 ## Sources
