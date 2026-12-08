@@ -72,11 +72,12 @@ const run = async (action) => {
 <style scoped>
 .dev-panel {
   position: fixed;
-  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  /* En bas à droite, au-dessus de la barre d'onglets (le haut porte le titre) */
+  bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
   right: 0.75rem;
   z-index: 1000;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: flex-end;
   gap: 0.5rem;
 }
@@ -86,9 +87,9 @@ const run = async (action) => {
   font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.1rem;
-  color: #626773;
-  background: rgba(8, 8, 10, 0.85);
-  border: 1px dashed #3a3f47;
+  color: #f5b942;
+  background: rgba(8, 8, 10, 0.9);
+  border: 1px dashed #f5b94299;
   border-radius: 4px;
   padding: 0.3rem 0.5rem;
   cursor: pointer;
