@@ -163,7 +163,7 @@
       <template #after>
         <!-- Boosters en euros : hors Belgique seulement (interrupteur PAID_BOOSTERS) -->
         <button
-          v-for="p in shop.boosters"
+          v-for="p in eurosShown ? shop.boosters : []"
           :key="p.id"
           class="euro-booster-btn"
           :disabled="extra.busy || !shop.payments.available"
@@ -429,11 +429,6 @@ const RARITY_LABELS = {
 };
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const vibrate = (pattern) => {
-  if (typeof navigator !== "undefined" && navigator.vibrate) {
-    navigator.vibrate(pattern);
-  }
-};
 
 // Permission gyroscope iOS 13+
 const gyroPermissionNeeded = ref(false);
@@ -501,6 +496,7 @@ const fanStyle = (i) => {
 };
 
 const isDev = useDevMode();
+const eurosShown = useEurosShown();
 
 const fetchStatus = async () => {
   const res = await api("/api/booster");

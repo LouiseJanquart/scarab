@@ -1,10 +1,17 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+
+// Build de l'app des stores (iOS / Android via Capacitor) : `npm run build:app`.
+// Pages en fichiers statiques dans le téléphone, API appelée sur le site en ligne,
+// pas de service worker (inutile et gênant dans une app native).
+const native = process.env.NUXT_NATIVE === '1'
+const API_BASE = process.env.NUXT_PUBLIC_API_BASE || 'https://scarab-collection.netlify.app'
+
 export default defineNuxtConfig({
   ssr: false,
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
-  modules: ['@vite-pwa/nuxt'],
+  modules: native ? [] : ['@vite-pwa/nuxt'],
 
   devServer: {
     host: '127.0.0.1',
@@ -13,7 +20,9 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      isDev: process.env.NODE_ENV === 'development'
+      isDev: process.env.NODE_ENV === 'development',
+      // Vide sur le web (même site) ; adresse du site en ligne dans l'app des stores
+      apiBase: native ? API_BASE : '',
     }
   },
 

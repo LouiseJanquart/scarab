@@ -46,6 +46,12 @@ Ces actions passent par `POST /api/dev/reset`, qui répond 403 hors de `npm run 
 
 En ligne : ouvrir l'app avec `?dev=CLÉ` (la clé est la variable `DEV_KEY` du site Netlify). La clé reste dans le navigateur et le bouton DEV apparaît ; `?dev=off` l'enlève. Le panneau n'agit que sur le joueur de cet appareil.
 
+## App iOS et Android
+
+L'app des stores emballe ce même code avec Capacitor (dossiers `ios/` et `android/`).
+`npm run app:ios` ou `npm run app:android` construit l'app et ouvre Xcode ou Android Studio.
+Tout est expliqué dans [docs/sortie/app-native.md](docs/sortie/app-native.md).
+
 ## Base de données
 
 Postgres sur Neon (projet « scarab » : branche `main` pour le site en ligne, branche `dev` pour travailler en local).

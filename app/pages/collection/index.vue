@@ -58,7 +58,7 @@
             @click="openBuy(slot.id)"
           >
             <span class="slot-q">?</span>
-            <span v-if="shop" class="slot-price">{{ priceOf(slot.rarity) }}</span>
+            <span v-if="shop" class="slot-price">{{ slotPrice(slot.rarity) }}</span>
             <span class="slot-id">// {{ slot.id }}</span>
           </button>
         </template>
@@ -71,7 +71,7 @@
       kicker="// CARTE MANQUANTE"
       :title="buy.card?.name || ''"
       :subtitle="buy.card ? `${buy.card.scientific_name} · ${RARITY_LABELS[buy.card.rarity]}\nTU REÇOIS EXACTEMENT CETTE CARTE` : ''"
-      :price="buy.card ? priceOf(buy.card.rarity) : ''"
+      :price="buy.card && eurosShown ? priceOf(buy.card.rarity) : ''"
       :available="!!shop?.payments.available"
       :simulated="shop?.payments.provider === 'simulated'"
       :busy="buy.busy"
@@ -190,6 +190,10 @@ onMounted(fetchShop);
 
 const priceOf = (rarity) =>
   shop.value ? formatPrice(shop.value.cardPrices[rarity], shop.value.currency) : "";
+// App des stores sans achats intégrés : la case montre le prix en pollen
+const eurosShown = useEurosShown();
+const slotPrice = (rarity) =>
+  eurosShown ? priceOf(rarity) : shop.value ? `${shop.value.pollen.cardCost[rarity]} POLLEN` : "";
 
 const openBuy = (id) => {
   const card = catalog.value.find((c) => c.id === id);
