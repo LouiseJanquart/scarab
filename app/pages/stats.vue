@@ -103,6 +103,7 @@
 </template>
 
 <script setup>
+const api = useApi();
 const stats = ref(null);
 const loading = ref(true);
 
@@ -136,7 +137,7 @@ const formatDate = (dateStr) => {
 
 onMounted(async () => {
   try {
-    const res = await $fetch("/api/stats");
+    const res = await api("/api/stats");
     if (res.totalBoosters > 0) stats.value = res;
   } catch (e) {
     console.warn("[Stats] Erreur de chargement :", e);
