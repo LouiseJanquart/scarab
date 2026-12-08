@@ -1,0 +1,158 @@
+<template>
+  <div v-if="isDev" class="dev-panel">
+    <button
+      class="dev-toggle"
+      :class="{ open }"
+      aria-label="Mode dev"
+      @click="open = !open"
+    >
+      DEV
+    </button>
+
+    <Transition name="dev-sheet">
+      <div v-if="open" class="dev-sheet">
+        <p class="dev-title">// MODE DEV</p>
+
+        <button
+          v-for="action in actions"
+          :key="action.target"
+          class="cyber-button dev-action"
+          :class="{ danger: action.danger }"
+          :disabled="busy"
+          @click="run(action)"
+        >
+          {{ action.label }}
+        </button>
+
+        <p v-if="message" class="dev-message">{{ message }}</p>
+      </div>
+    </Transition>
+  </div>
+</template>
+
+<script setup>
+const {
+  public: { isDev },
+} = useRuntimeConfig();
+
+const open = ref(false);
+const busy = ref(false);
+const message = ref("");
+
+const actions = [
+  { target: "boosters", label: "↺ RECHARGER LES BOOSTERS" },
+  { target: "collection", label: "✕ VIDER LA COLLECTION" },
+  { target: "stats", label: "✕ REMETTRE LES STATS À ZÉRO" },
+  { target: "fill", label: "＋ DÉBLOQUER TOUTES LES CARTES" },
+  {
+    target: "all",
+    label: "⚠ TOUT RÉINITIALISER",
+    danger: true,
+    confirm: "Tout réinitialiser (boosters, collection, stats) ?",
+  },
+];
+
+const run = async (action) => {
+  if (action.confirm && !window.confirm(action.confirm)) return;
+  busy.value = true;
+  message.value = "";
+  try {
+    await $fetch("/api/dev/reset", {
+      method: "POST",
+      body: { target: action.target },
+    });
+    // Recharge la page pour que l'écran courant relise l'état à jour
+    window.location.reload();
+  } catch (e) {
+    message.value = e?.statusMessage || e?.message || "Échec.";
+    busy.value = false;
+  }
+};
+</script>
+
+<style scoped>
+.dev-panel {
+  position: fixed;
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  right: 0.75rem;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.dev-toggle {
+  font-family: "Space Mono", monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1rem;
+  color: #626773;
+  background: rgba(8, 8, 10, 0.85);
+  border: 1px dashed #3a3f47;
+  border-radius: 4px;
+  padding: 0.3rem 0.5rem;
+  cursor: pointer;
+}
+
+.dev-toggle.open {
+  color: #e0e2e5;
+  border-color: #626773;
+}
+
+.dev-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 17rem;
+  padding: 0.75rem;
+  background: #111215;
+  border: 1px solid #22252a;
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.dev-title {
+  margin: 0 0 0.25rem;
+  font-family: "Space Mono", monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.18rem;
+  color: #3a3f47;
+  font-weight: 700;
+}
+
+.dev-action {
+  width: 100%;
+  text-align: left;
+  font-size: 0.62rem;
+  padding: 0.55rem 0.75rem;
+  color: #a0a4ad;
+}
+
+.dev-action.danger {
+  color: #bf6161;
+  border-color: #5a2c2c;
+}
+
+.dev-action.danger:hover:not(:disabled) {
+  background-color: #bf6161;
+  border-color: #bf6161;
+  color: #08080a;
+}
+
+.dev-message {
+  margin: 0.25rem 0 0;
+  font-size: 0.6rem;
+  color: #bf6161;
+}
+
+.dev-sheet-enter-active,
+.dev-sheet-leave-active {
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.dev-sheet-enter-from,
+.dev-sheet-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+</style>
