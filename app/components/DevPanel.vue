@@ -34,8 +34,8 @@
           </select>
         </label>
         <label class="dev-row">
-          <span>VENTE DE POLLEN (TEST)</span>
-          <input v-model="paidPollen" type="checkbox" @change="applyShop" />
+          <span>BOOSTERS EN EUROS (TEST)</span>
+          <input v-model="paidBoosters" type="checkbox" @change="applyShop" />
         </label>
         <button class="cyber-button dev-action" :disabled="busy" @click="run({ target: 'pollen' })">
           ＋ 500 POLLEN
@@ -71,13 +71,13 @@ const actions = [
 // ── Boutique ──
 const COUNTRIES = ["BE", "FR", "NL", "LU", "CH", "CA", "US"];
 const country = ref(localStorage.getItem("scarab-store-country") || "");
-const paidPollen = ref(useDevPaidPollen());
+const paidBoosters = ref(useDevPaidBoosters());
 setStoreCountry("");
 const autoCountry = useStoreCountry();
 setStoreCountry(country.value);
 const applyShop = () => {
   setStoreCountry(country.value);
-  setDevPaidPollen(paidPollen.value);
+  setDevPaidBoosters(paidBoosters.value);
   window.location.reload();
 };
 

@@ -1,42 +1,37 @@
-// Ce que le joueur peut acheter : prix des cartes (euros et pollen), packs de pollen
-// (hors Belgique, interrupteur allumé), coût d'un booster en pollen, probabilités,
-// solde de pollen, et si le paiement en euros est possible.
+// Ce que le joueur peut acheter : prix des cartes (euros et pollen), boosters en euros
+// (hors Belgique, interrupteur allumé), booster en pollen, probabilités, solde de
+// pollen, et si le paiement en euros est possible.
 import {
   CARD_PRICES,
-  POLLEN_PACKS,
+  BOOSTER_PRODUCTS,
   POLLEN_FROM_DUPLICATE,
   POLLEN_CARD_COST,
   POLLEN_BOOSTER_COST,
-  paidPollenRule,
+  paidBoostersRule,
   boosterOdds,
 } from "../../utils/shop";
 import { simulatedPaymentsAllowed } from "../../utils/payments";
 import { isDevRequest } from "../../utils/dev";
-import { usePlayer, getWallet } from "../../utils/db";
+import { usePlayer, getPollen } from "../../utils/db";
 
 export default defineEventHandler(async (event) => {
   const { db, playerId } = await usePlayer(event);
-  const wallet = await getWallet(db, playerId);
-  const rule = paidPollenRule(event);
+  const rule = paidBoostersRule(event);
   return {
     country: rule.country,
     currency: "EUR",
     cardPrices: CARD_PRICES,
-    // Probabilités : affichées avant tout achat de booster
+    boosters: rule.allowed ? BOOSTER_PRODUCTS : [],
+    // Probabilités : affichées avant tout achat de booster (euros ou pollen)
     odds: boosterOdds(),
+    // Pourquoi les boosters en euros sont masqués (affiché seulement en mode dev)
+    boostersHiddenReason: isDevRequest(event) ? rule.reason : undefined,
     pollen: {
-      earned: wallet.earned,
-      bought: wallet.bought,
-      total: wallet.total,
-      // Pollen utilisable pour un booster : en Belgique, seulement le pollen gagné
-      forBoosters: rule.allowed ? wallet.total : wallet.earned,
-      packs: rule.allowed ? POLLEN_PACKS : [],
+      balance: await getPollen(db, playerId),
       fromDuplicate: POLLEN_FROM_DUPLICATE,
       cardCost: POLLEN_CARD_COST,
       boosterCost: POLLEN_BOOSTER_COST,
     },
-    // Pourquoi la vente de pollen est masquée (affiché seulement en mode dev)
-    packsHiddenReason: isDevRequest(event) ? rule.reason : undefined,
     payments: {
       provider: "simulated",
       available: simulatedPaymentsAllowed(event),

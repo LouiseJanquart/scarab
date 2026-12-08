@@ -4,7 +4,7 @@
       <h1 class="large-title">COLLECTION</h1>
       <p class="count-label">
         {{ ownedCount }} / {{ catalog.length || 100 }}
-        <span v-if="shop" class="pollen-label">· {{ shop.pollen.total }} POLLEN</span>
+        <span v-if="shop" class="pollen-label">· {{ shop.pollen.balance }} POLLEN</span>
       </p>
       <div class="progress" role="progressbar" :aria-valuenow="ownedCount" :aria-valuemax="catalog.length">
         <div class="progress-fill" :style="{ width: `${progress}%` }" />
@@ -77,7 +77,7 @@
       :busy="buy.busy"
       :error="buy.error"
       :pollen-price="buy.card && shop ? shop.pollen.cardCost[buy.card.rarity] : null"
-      :pollen-balance="shop?.pollen.total ?? 0"
+      :pollen-balance="shop?.pollen.balance ?? 0"
       @close="closeBuy"
       @confirm="confirmBuy('simulated')"
       @confirm-pollen="confirmBuy('pollen')"
@@ -265,11 +265,7 @@ const dismantle = async (count) => {
     zoom.card.quantity = res.quantity;
     const c = collection.value.find((x) => x.id === zoom.card.id);
     if (c) c.quantity = res.quantity;
-    if (shop.value) {
-      shop.value.pollen.earned = res.wallet.earned;
-      shop.value.pollen.bought = res.wallet.bought;
-      shop.value.pollen.total = res.wallet.earned + res.wallet.bought;
-    }
+    if (shop.value) shop.value.pollen.balance = res.pollen;
     dismantleMsg.value = `+${res.gained} POLLEN`;
   } catch (e) {
     dismantleMsg.value = e?.statusMessage || "Impossible.";

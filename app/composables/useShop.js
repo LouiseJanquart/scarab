@@ -23,15 +23,15 @@ export function setStoreCountry(country) {
   else localStorage.removeItem(COUNTRY_KEY);
 }
 
-// ── Vente de pollen en test (mode dev seulement, le serveur vérifie la clé) ──
-const PAID_KEY = "scarab-dev-paid-pollen";
+// ── Boosters en euros en test (mode dev seulement, le serveur vérifie la clé) ──
+const PAID_KEY = "scarab-dev-paid-boosters";
 
-export function useDevPaidPollen() {
+export function useDevPaidBoosters() {
   if (typeof window === "undefined") return false;
   return localStorage.getItem(PAID_KEY) === "on";
 }
 
-export function setDevPaidPollen(on) {
+export function setDevPaidBoosters(on) {
   if (on) localStorage.setItem(PAID_KEY, "on");
   else localStorage.removeItem(PAID_KEY);
 }

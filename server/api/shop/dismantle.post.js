@@ -19,19 +19,19 @@ export default defineEventHandler(async (event) => {
 
   const gain = n * POLLEN_FROM_DUPLICATE[card.rarity];
 
-  // Retrait des doubles et crédit du pollen GAGNÉ dans une seule requête
+  // Retrait des doubles et crédit du pollen dans une seule requête
   const rows = await db`
     WITH removed AS (
       UPDATE collection SET quantity = quantity - ${n}
       WHERE player_id = ${playerId} AND card_id = ${card.id} AND quantity - ${n} >= 1
       RETURNING quantity
     ), credited AS (
-      INSERT INTO wallet (player_id, earned)
+      INSERT INTO wallet (player_id, pollen)
       SELECT ${playerId}, ${gain} FROM removed
-      ON CONFLICT (player_id) DO UPDATE SET earned = wallet.earned + ${gain}
-      RETURNING earned, bought
+      ON CONFLICT (player_id) DO UPDATE SET pollen = wallet.pollen + ${gain}
+      RETURNING pollen
     )
-    SELECT removed.quantity, credited.earned, credited.bought FROM removed, credited`;
+    SELECT removed.quantity, credited.pollen FROM removed, credited`;
   if (!rows.length) throw createError({ statusCode: 409, statusMessage: "Aucun double à détruire." });
 
   return {
@@ -39,6 +39,6 @@ export default defineEventHandler(async (event) => {
     destroyed: n,
     gained: gain,
     quantity: rows[0].quantity,
-    wallet: { earned: rows[0].earned, bought: rows[0].bought },
+    pollen: rows[0].pollen,
   };
 });

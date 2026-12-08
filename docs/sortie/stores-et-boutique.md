@@ -1,9 +1,12 @@
 # Mundus Minor : sortie sur l'App Store et Google Play, boutique
 
-Cadrage du 08/12/2026. Pas de code.
+Cadrage du 08/12/2026. La boutique décidée ici est dans l'app (achats simulés en attendant les stores).
 
-> **Décision de Louis (08/12/2026)** : boosters payants et cartes individuelles en vente partout, **sauf en Belgique** où seules les cartes individuelles sont en vente (pas de booster payant). Pas de monnaie gagnée en jeu pour l'instant.
-> Conditions : les boosters payants hors Belgique ne sont activés qu'**après l'avis d'un avocat** (section 2 bis), avec les probabilités affichées avant l'achat (règles Apple et Google). La boutique est construite par pays dès le départ ; au lancement, si l'avis n'est pas encore là, elle démarre avec les cartes seules partout.
+> **Décision de Louis (08/12/2026, version finale)** : une seule monnaie, le **pollen**, qu'on gagne en détruisant ses doubles et qu'on **ne vend jamais**, nulle part. Il achète des cartes manquantes et des boosters partout, Belgique comprise (pas de mise, donc pas de jeu de hasard).
+> En euros : **cartes individuelles partout** (en touchant une case vide de la Collection), **boosters seulement hors Belgique**, proposés quand les 5 boosters gratuits du jour sont ouverts, avec les probabilités affichées avant l'achat.
+> Les boosters en euros restent **coupés par un interrupteur** (`PAID_BOOSTERS`) jusqu'à l'avis d'un avocat. Une carte ne s'achète que si la case est vide et on ne détruit que les doubles : une carte payée ne devient jamais du pollen.
+> Point à soumettre à l'avocat : les doubles issus de boosters payés hors Belgique deviennent du pollen ; si le joueur passe ensuite sur un compte belge, ce pollen peut acheter un booster.
+> Pistes écartées le même jour : monnaie achetable (même seulement hors Belgique), deux monnaies séparées (trop compliqué, problème du changement de pays).
 
 Ce que veut Louis : publier l'app sur les deux stores, jeu gratuit, avec une boutique pour acheter plus de boosters et débloquer les saisons passées.
 
@@ -195,7 +198,7 @@ Les étapes 3 à 6 sont du code, à faire une par une dans l'onglet Code, après
 
 ## 9. Décisions à prendre par Louis
 
-- [x] Modèle de boutique : boosters payants + cartes individuelles hors Belgique, cartes individuelles seules en Belgique (décision du 08/12).
+- [x] Modèle de boutique : pollen gagné seulement ; euros pour des cartes partout et des boosters hors Belgique (décision du 08/12, voir en tête).
 - [ ] Statut : indépendant complémentaire (si activité principale ailleurs), ou Smart si la coopérative confirme que c'est possible.
 - [ ] Avis d'un avocat sur la vente de boosters payants hors Belgique par un opérateur belge, avant de les activer.
 - [ ] Compte développeur personnel ou organisation.

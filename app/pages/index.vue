@@ -139,7 +139,7 @@
       :busy="extra.busy"
       :error="extra.error"
       :pollen-price="shop.pollen.boosterCost"
-      :pollen-balance="shop.pollen.forBoosters"
+      :pollen-balance="shop.pollen.balance"
       @close="extra.open = false"
       @confirm-pollen="buyExtra('booster', 'pollen')"
     >
@@ -161,28 +161,18 @@
       </div>
       </template>
       <template #after>
-        <!-- Packs de pollen en euros : hors Belgique seulement (interrupteur PAID_POLLEN) -->
-        <template v-if="shop.pollen.packs.length">
-          <p class="odds-title packs-title">// RECHARGER EN POLLEN</p>
-          <div class="packs">
-            <button
-              v-for="p in shop.pollen.packs"
-              :key="p.id"
-              class="pack-btn"
-              :disabled="extra.busy || !shop.payments.available"
-              @click="buyExtra(p.id, 'simulated')"
-            >
-              <span class="pack-amount">{{ p.pollen }}</span>
-              <span class="pack-unit">POLLEN</span>
-              <span class="pack-price">{{ formatPrice(p.price, shop.currency) }}</span>
-            </button>
-          </div>
-        </template>
-        <p v-else-if="shop.pollen.bought > 0" class="odds-dev odds-dev--info">
-          // TON POLLEN ACHETÉ ({{ shop.pollen.bought }}) SERT AUX CARTES, PAS AUX BOOSTERS ICI
-        </p>
-        <p v-if="isDev && !shop.pollen.packs.length" class="odds-dev">
-          // DEV : VENTE DE POLLEN MASQUÉE ({{ hiddenReason }})
+        <!-- Boosters en euros : hors Belgique seulement (interrupteur PAID_BOOSTERS) -->
+        <button
+          v-for="p in shop.boosters"
+          :key="p.id"
+          class="euro-booster-btn"
+          :disabled="extra.busy || !shop.payments.available"
+          @click="buyExtra(p.id, 'simulated')"
+        >
+          {{ p.boosters }} BOOSTER{{ p.boosters > 1 ? "S" : "" }} · {{ formatPrice(p.price, shop.currency) }}
+        </button>
+        <p v-if="isDev && !shop.boosters.length" class="odds-dev">
+          // DEV : BOOSTERS EN EUROS MASQUÉS ({{ hiddenReason }})
         </p>
       </template>
     </BuySheet>
@@ -344,7 +334,7 @@ const hiddenReason = computed(
       country: `PAYS ${shop.value?.country}`,
       "switch-off": "INTERRUPTEUR COUPÉ",
       "unknown-country": "PAYS INCONNU",
-    })[shop.value?.packsHiddenReason] || "",
+    })[shop.value?.boostersHiddenReason] || "",
 );
 const fetchShop = async () => {
   try {
@@ -363,8 +353,7 @@ const buyExtra = async (productId, currency) => {
   try {
     await payments.buy({ productId }, currency);
     await Promise.all([fetchStatus(), fetchShop()]);
-    // Un pack de pollen acheté : on reste sur la feuille pour prendre le booster
-    if (productId === "booster") extra.open = false;
+    extra.open = false;
   } catch (e) {
     extra.error = e?.statusMessage || e?.data?.statusMessage || "Achat impossible.";
   } finally {
@@ -993,52 +982,22 @@ const goToCollection = () => {
 .odds-epic td:first-child { color: #a774ff; }
 .odds-legendary td:first-child { color: #e6c17b; }
 
-.packs-title {
-  align-self: flex-start;
-  margin-top: 0.4rem;
-}
-.packs {
+.euro-booster-btn {
   width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.45rem;
-}
-.pack-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.1rem;
-  padding: 0.7rem 0.3rem;
-  background: #111215;
-  border: 1px solid #2a2d33;
-  border-radius: 6px;
-  cursor: pointer;
-  color: #ffffff;
-}
-.pack-btn:disabled {
-  opacity: 0.45;
-}
-.pack-amount {
-  font-family: "Syne", sans-serif;
-  font-weight: 800;
-  font-size: 1.1rem;
-  color: var(--green);
-  text-shadow: 0 0 10px rgba(60, 249, 138, 0.4);
-}
-.pack-unit {
-  font-family: "Space Mono", monospace;
-  font-size: 0.5rem;
-  letter-spacing: 0.15em;
-  color: #626773;
-}
-.pack-price {
-  margin-top: 0.3rem;
+  padding: 0.85rem;
   font-family: "Space Grotesk", sans-serif;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
+  letter-spacing: 0.08rem;
+  color: #08080a;
+  background: var(--green);
+  border: none;
+  border-radius: 4px;
+  box-shadow: 0 0 18px rgba(60, 249, 138, 0.3);
+  cursor: pointer;
 }
-.odds-dev--info {
-  color: #8a8f99;
+.euro-booster-btn:disabled {
+  opacity: 0.45;
 }
 .odds-dev {
   margin: 0;

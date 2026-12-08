@@ -28,7 +28,7 @@ export function useApi() {
         "x-player-id": usePlayerId(),
         ...(useDevKey() ? { "x-dev-key": useDevKey() } : {}),
         "x-store-country": useStoreCountry(),
-        ...(useDevPaidPollen() ? { "x-dev-paid-pollen": "on" } : {}),
+        ...(useDevPaidBoosters() ? { "x-dev-paid-boosters": "on" } : {}),
       },
     });
 }

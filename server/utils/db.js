@@ -40,11 +40,10 @@ export function ensureSchema() {
           value text,
           PRIMARY KEY (player_id, key)
         )`,
-        // Pollen : gagné (doubles détruits) et acheté, comptés à part
+        // Pollen : gagné en détruisant des doubles, jamais vendu
         db`CREATE TABLE IF NOT EXISTS wallet (
           player_id uuid PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE,
-          earned integer NOT NULL DEFAULT 0 CHECK (earned >= 0),
-          bought integer NOT NULL DEFAULT 0 CHECK (bought >= 0)
+          pollen integer NOT NULL DEFAULT 0 CHECK (pollen >= 0)
         )`,
         // Achats (simulés pour l'instant). transaction_id unique : un reçu ne sert qu'une fois.
         db`CREATE TABLE IF NOT EXISTS purchases (
@@ -85,11 +84,9 @@ export async function usePlayer(event) {
 }
 
 // Solde de pollen du joueur
-export async function getWallet(db, playerId) {
-  const [w] = await db`SELECT earned, bought FROM wallet WHERE player_id = ${playerId}`;
-  const earned = w?.earned ?? 0;
-  const bought = w?.bought ?? 0;
-  return { earned, bought, total: earned + bought };
+export async function getPollen(db, playerId) {
+  const [w] = await db`SELECT pollen FROM wallet WHERE player_id = ${playerId}`;
+  return w?.pollen ?? 0;
 }
 
 // Lit tout l'état d'un joueur sous forme { clé: valeur }

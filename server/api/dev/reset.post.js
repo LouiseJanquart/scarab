@@ -6,7 +6,7 @@
 //   - "collection" → vide la collection
 //   - "stats"      → remet les statistiques à zéro (boosters ouverts, séries, tirages)
 //   - "fill"       → donne un exemplaire de chaque carte du catalogue
-//   - "pollen"     → ajoute 500 pollen gagné (pour tester la boutique)
+//   - "pollen"     → ajoute 500 pollen (pour tester la boutique)
 //   - "all"        → tout réinitialiser (boosters + collection + stats)
 import { CARDS } from "../../utils/cards";
 import { usePlayer } from "../../utils/db";
@@ -43,10 +43,9 @@ export default defineEventHandler(async (event) => {
     queries.push(db`DELETE FROM wallet WHERE player_id = ${playerId}`);
   }
   if (target === "pollen") {
-    // Pollen GAGNÉ (comme si des doubles avaient été détruits)
     queries.push(db`
-      INSERT INTO wallet (player_id, earned) VALUES (${playerId}, 500)
-      ON CONFLICT (player_id) DO UPDATE SET earned = wallet.earned + 500`);
+      INSERT INTO wallet (player_id, pollen) VALUES (${playerId}, 500)
+      ON CONFLICT (player_id) DO UPDATE SET pollen = wallet.pollen + 500`);
   }
   if (target === "collection" || target === "all") {
     queries.push(db`DELETE FROM collection WHERE player_id = ${playerId}`);
