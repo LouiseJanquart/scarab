@@ -36,15 +36,17 @@
       <!-- Grille : cartes obtenues et cases vides en pointillés -->
       <div class="grid">
         <template v-for="slot in slots" :key="slot.id">
-          <NuxtLink
+          <button
             v-if="slot.card"
-            :to="`/collection/${slot.id}`"
+            type="button"
             class="slot slot--owned"
+            :class="{ 'slot--lifted': zoom.card?.id === slot.id }"
             :aria-label="slot.card.name"
+            @click="openZoom(slot.card, $event)"
           >
             <ScarabCard :card="slot.card" />
             <span v-if="slot.card.quantity > 1" class="slot-count">×{{ slot.card.quantity }}</span>
-          </NuxtLink>
+          </button>
           <div v-else class="slot slot--empty" :aria-label="`${slot.id} non trouvée`">
             <span class="slot-q">?</span>
             <span class="slot-id">// {{ slot.id }}</span>
@@ -52,6 +54,28 @@
         </template>
       </div>
     </template>
+
+    <!-- Carte touchée : elle s'avance en grand au centre, fond assombri -->
+    <Teleport to="body">
+      <div
+        v-if="zoom.card"
+        class="zoom-backdrop"
+        :class="{ 'zoom-backdrop--open': zoom.open }"
+        @click="closeZoom"
+      >
+        <div class="zoom-card" :style="zoomStyle" @transitionend.self="onZoomEnd">
+          <div class="zoom-tilt" :style="zoomTiltStyle">
+            <ScarabCard :card="zoom.card" :tilt="zoom.open ? tilt : { x: 0, y: 0 }" />
+          </div>
+        </div>
+        <div class="zoom-info" :class="{ 'zoom-info--open': zoom.open }">
+          <p class="zoom-description">{{ zoom.card.description }}</p>
+          <p class="zoom-meta">
+            // OBTENUE ×{{ zoom.card.quantity }}<template v-if="obtainedOn"> · {{ obtainedOn }}</template>
+          </p>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -96,6 +120,65 @@ const fetchCollection = async () => {
 };
 
 onMounted(fetchCollection);
+
+// ── Carte en grand ──
+// La carte part de sa case (position mesurée) et glisse jusqu'au centre.
+const { tilt, requestGyro } = useTilt();
+const zoom = reactive({ card: null, from: null, open: false });
+
+const target = () => {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const w = Math.min(320, vw * 0.82, (vh - 220) * (315 / 440));
+  const h = w * (440 / 315);
+  return { left: (vw - w) / 2, top: Math.max(24, (vh - h) / 2 - 60), width: w };
+};
+
+const zoomStyle = computed(() => {
+  const r = zoom.open ? target() : zoom.from;
+  if (!r) return {};
+  return { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px` };
+});
+
+// Légère rotation 3D de la carte en grand (souris ou gyroscope)
+const zoomTiltStyle = computed(() =>
+  zoom.open
+    ? {
+        transform: `perspective(900px) rotateX(${(-tilt.value.y * 6).toFixed(2)}deg) rotateY(${(tilt.value.x * 8).toFixed(2)}deg)`,
+      }
+    : {},
+);
+
+const obtainedOn = computed(() => {
+  const d = zoom.card?.unlocked_at;
+  return d ? new Date(d).toLocaleDateString("fr-FR") : "";
+});
+
+const openZoom = (card, e) => {
+  requestGyro();
+  const r = e.currentTarget.getBoundingClientRect();
+  zoom.from = { left: r.left, top: r.top, width: r.width };
+  zoom.card = card;
+  zoom.open = false;
+  // Deux images : la carte s'affiche sur sa case, puis la transition démarre
+  requestAnimationFrame(() => requestAnimationFrame(() => (zoom.open = true)));
+};
+
+const closeZoom = () => {
+  if (!zoom.open) return;
+  zoom.open = false;
+};
+
+// Fin du retour vers la case : on retire la carte
+const onZoomEnd = (e) => {
+  if (!zoom.open && e.propertyName === "width") zoom.card = null;
+};
+
+const onKey = (e) => {
+  if (e.key === "Escape") closeZoom();
+};
+onMounted(() => window.addEventListener("keydown", onKey));
+onUnmounted(() => window.removeEventListener("keydown", onKey));
 </script>
 
 <style scoped>
@@ -204,11 +287,21 @@ onMounted(fetchCollection);
 
 .slot--owned {
   display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.15s ease;
 }
 .slot--owned:active {
   transform: scale(0.96);
+}
+/* La case reste vide pendant que sa carte est en grand */
+.slot--lifted {
+  visibility: hidden;
 }
 
 .slot-count {
@@ -247,6 +340,78 @@ onMounted(fetchCollection);
   font-size: 0.45rem;
   letter-spacing: 0.08em;
   color: #3a3f47;
+}
+
+/* ── Carte en grand ── */
+.zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(5, 5, 6, 0);
+  backdrop-filter: blur(0);
+  -webkit-backdrop-filter: blur(0);
+  cursor: zoom-out;
+  transition:
+    background 0.35s ease,
+    backdrop-filter 0.35s ease,
+    -webkit-backdrop-filter 0.35s ease;
+}
+.zoom-backdrop--open {
+  background: rgba(5, 5, 6, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.zoom-card {
+  position: fixed;
+  transition:
+    left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zoom-tilt {
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+}
+
+.zoom-info {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 49px + 1.5rem);
+  width: min(320px, 82vw);
+  translate: -50% 12px;
+  opacity: 0;
+  transition:
+    opacity 0.25s ease,
+    translate 0.35s ease;
+}
+.zoom-info--open {
+  opacity: 1;
+  translate: -50% 0;
+  transition-delay: 0.18s;
+}
+
+.zoom-description {
+  margin: 0 0 0.6rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: #e0e2e5;
+}
+
+.zoom-meta {
+  margin: 0;
+  font-family: "Space Mono", monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  color: #626773;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom-card,
+  .zoom-tilt {
+    transition: none;
+  }
 }
 
 /* États vides */

@@ -1,51 +1,34 @@
 <template>
   <div class="booster-page">
-    <!-- Flash vert plein écran au moment de l'ouverture (300 ms) -->
-    <div v-if="showFlash" class="tear-flash-overlay" />
-
     <!-- En-tête : titre et boosters disponibles -->
     <header class="page-header">
-      <h1 class="large-title">SCARAB</h1>
+      <h1 class="large-title">MUNDUS MINOR</h1>
       <p v-if="remaining > 0 || isTearing" class="remaining-label">
         {{ remaining }} / {{ max }} DISPONIBLE{{ remaining > 1 ? "S" : "" }}
       </p>
     </header>
 
-    <!-- SVG global : silhouette crantée du booster (coordonnées 176 × 300,
-         ramenées à la boîte de l'élément pour suivre sa taille) -->
+    <!-- SVG global : silhouette du paquet (coordonnées 176 × 300, ramenées à la
+         boîte de l'élément). Bords crantés en haut et en bas, flancs légèrement
+         bombés comme un vrai sachet. -->
     <svg width="0" height="0" style="position: absolute; overflow: hidden">
       <defs>
-        <!-- Forme complète dentée -->
         <clipPath id="booster-teeth" clipPathUnits="objectBoundingBox">
-          <path
-            transform="scale(0.0056818 0.0033333)"
-            d="M2,4 L5,0 L8,4 L11,0 L14,4 L17,0 L20,4 L23,0 L26,4 L29,0 L32,4 L35,0 L38,4 L41,0 L44,4 L47,0 L50,4 L53,0 L56,4 L59,0 L62,4 L65,0 L68,4 L71,0 L74,4 L77,0 L80,4 L83,0 L86,4 L89,0 L92,4 L95,0 L98,4 L101,0 L104,4 L107,0 L110,4 L113,0 L116,4 L119,0 L122,4 L125,0 L128,4 L131,0 L134,4 L137,0 L140,4 L143,0 L146,4 L149,0 L152,4 L155,0 L158,4 L161,0 L164,4 L167,0 L170,4 L173,0 L176,4 L176,296 L173,300 L170,296 L167,300 L164,296 L161,300 L158,296 L155,300 L152,296 L149,300 L146,296 L143,300 L140,296 L137,300 L134,296 L131,300 L128,296 L125,300 L122,296 L119,300 L116,296 L113,300 L110,296 L107,300 L104,296 L101,300 L98,296 L95,300 L92,296 L89,300 L86,296 L83,300 L80,296 L77,300 L74,296 L71,300 L68,296 L65,300 L62,296 L59,300 L56,296 L53,300 L50,296 L47,300 L44,296 L41,300 L38,296 L35,300 L32,296 L29,300 L26,296 L23,300 L20,296 L17,300 L14,296 L11,300 L8,296 L5,300 L2,296 Z"
-          />
+          <path transform="scale(0.0056818 0.0033333)" d="M4,4 L7,0 L10,4 L13,0 L16,4 L19,0 L22,4 L25,0 L28,4 L31,0 L34,4 L37,0 L40,4 L43,0 L46,4 L49,0 L52,4 L55,0 L58,4 L61,0 L64,4 L67,0 L70,4 L73,0 L76,4 L79,0 L82,4 L85,0 L88,4 L91,0 L94,4 L97,0 L100,4 L103,0 L106,4 L109,0 L112,4 L115,0 L118,4 L121,0 L124,4 L127,0 L130,4 L133,0 L136,4 L139,0 L142,4 L145,0 L148,4 L151,0 L154,4 L157,0 L160,4 L163,0 L166,4 L169,0 L172,4 L172,14 C174.2,40 176,90 176,150 C176,210 174.2,260 172,286 L172,296 L169,300 L166,296 L163,300 L160,296 L157,300 L154,296 L151,300 L148,296 L145,300 L142,296 L139,300 L136,296 L133,300 L130,296 L127,300 L124,296 L121,300 L118,296 L115,300 L112,296 L109,300 L106,296 L103,300 L100,296 L97,300 L94,296 L91,300 L88,296 L85,300 L82,296 L79,300 L76,296 L73,300 L70,296 L67,300 L64,296 L61,300 L58,296 L55,300 L52,296 L49,300 L46,296 L43,300 L40,296 L37,300 L34,296 L31,300 L28,296 L25,300 L22,296 L19,300 L16,296 L13,300 L10,296 L7,300 L4,296 L4,286 C1.8,260 0,210 0,150 C0,90 1.8,40 4,14 Z" />
         </clipPath>
-        <!-- Bande du haut qu'on arrache (dents en haut + déchirure juste sous la soudure) -->
+        <!-- Bande du haut, au-dessus de la ligne de déchirure -->
         <clipPath id="booster-teeth-top" clipPathUnits="objectBoundingBox">
-          <path
-            transform="scale(0.0056818 0.0033333)"
-            d="M2,4 L5,0 L8,4 L11,0 L14,4 L17,0 L20,4 L23,0 L26,4 L29,0 L32,4 L35,0 L38,4 L41,0 L44,4 L47,0 L50,4 L53,0 L56,4 L59,0 L62,4 L65,0 L68,4 L71,0 L74,4 L77,0 L80,4 L83,0 L86,4 L89,0 L92,4 L95,0 L98,4 L101,0 L104,4 L107,0 L110,4 L113,0 L116,4 L119,0 L122,4 L125,0 L128,4 L131,0 L134,4 L137,0 L140,4 L143,0 L146,4 L149,0 L152,4 L155,0 L158,4 L161,0 L164,4 L167,0 L170,4 L173,0 L176,4
-          L176,27
-          C160,25 148,30 134,26 C120,22 108,28 94,25 C80,22 66,29 52,25 C38,21 22,27 2,22
-          Z"
-          />
+          <path transform="scale(0.0056818 0.0033333)" d="M4,4 L7,0 L10,4 L13,0 L16,4 L19,0 L22,4 L25,0 L28,4 L31,0 L34,4 L37,0 L40,4 L43,0 L46,4 L49,0 L52,4 L55,0 L58,4 L61,0 L64,4 L67,0 L70,4 L73,0 L76,4 L79,0 L82,4 L85,0 L88,4 L91,0 L94,4 L97,0 L100,4 L103,0 L106,4 L109,0 L112,4 L115,0 L118,4 L121,0 L124,4 L127,0 L130,4 L133,0 L136,4 L139,0 L142,4 L145,0 L148,4 L151,0 L154,4 L157,0 L160,4 L163,0 L166,4 L169,0 L172,4 L172,14 C172.6,19 172.9,23 173.2,27 C160,25 148,30 134,26 C120,22 108,28 94,25 C80,22 66,29 52,25 C38,21 22,27 3.2,22 C3.4,19 3.6,17 4,14 Z" />
         </clipPath>
-        <!-- Corps du booster (déchirure en haut + dents en bas) -->
+        <!-- Corps du paquet, sous la ligne de déchirure -->
         <clipPath id="booster-teeth-body" clipPathUnits="objectBoundingBox">
-          <path
-            transform="scale(0.0056818 0.0033333)"
-            d="
-          M2,22 C22,27 38,21 52,25 C66,29 80,22 94,25 C108,28 120,22 134,26 C148,30 160,25 176,27
-          L176,296 L173,300 L170,296 L167,300 L164,296 L161,300 L158,296 L155,300 L152,296 L149,300 L146,296 L143,300 L140,296 L137,300 L134,296 L131,300 L128,296 L125,300 L122,296 L119,300 L116,296 L113,300 L110,296 L107,300 L104,296 L101,300 L98,296 L95,300 L92,296 L89,300 L86,296 L83,300 L80,296 L77,300 L74,296 L71,300 L68,296 L65,300 L62,296 L59,300 L56,296 L53,300 L50,296 L47,300 L44,296 L41,300 L38,296 L35,300 L32,296 L29,300 L26,296 L23,300 L20,296 L17,300 L14,296 L11,300 L8,296 L5,300 L2,296
-          Z"
-          />
+          <path transform="scale(0.0056818 0.0033333)" d="M3.2,22 C22,27 38,21 52,25 C66,29 80,22 94,25 C108,28 120,22 134,26 C148,30 160,25 173.2,27 C174.4,45 176,95 176,150 C176,210 174.2,260 172,286 L172,296 L169,300 L166,296 L163,300 L160,296 L157,300 L154,296 L151,300 L148,296 L145,300 L142,296 L139,300 L136,296 L133,300 L130,296 L127,300 L124,296 L121,300 L118,296 L115,300 L112,296 L109,300 L106,296 L103,300 L100,296 L97,300 L94,296 L91,300 L88,296 L85,300 L82,296 L79,300 L76,296 L73,300 L70,296 L67,300 L64,296 L61,300 L58,296 L55,300 L52,296 L49,300 L46,296 L43,300 L40,296 L37,300 L34,296 L31,300 L28,296 L25,300 L22,296 L19,300 L16,296 L13,300 L10,296 L7,300 L4,296 L4,286 C1.8,260 0,210 0,150 C0,90 1.6,50 3.2,22 Z" />
         </clipPath>
       </defs>
     </svg>
 
-    <!-- Booster Saison 01 · élytre -->
+    <!-- Booster Saison 01 · élytre : on le déchire en glissant le doigt sur la
+         bande du haut (ou d'un simple toucher), puis les cartes sortent du paquet -->
     <div
       class="booster-scene"
       :class="{
@@ -54,64 +37,71 @@
         'booster-scene--press': isPressing,
       }"
       v-if="remaining > 0 && (!boosterCards.length || isTearing)"
-      @click="tearOpen"
+      @pointerdown="onPackDown"
+      @pointermove="onPackMove"
+      @pointerup="onPackUp"
+      @pointercancel="onPackCancel"
     >
-      <!-- Booster au repos -->
       <div
         class="booster"
-        :class="{ 'booster--hidden': isTearing }"
-        :style="boosterTiltStyle"
+        :class="{ 'booster--leaving': packLeaving }"
+        :style="[boosterTiltStyle, packShadowStyle]"
       >
-        <div class="booster-inner">
-          <div class="booster-cover" />
-          <div class="booster-shade" />
-          <div class="booster-seams" />
-          <div class="holo-layer" :style="holoStyle" />
-          <div class="holo-glare" :style="holoStyle" />
-        </div>
-        <div class="booster-content">
-          <span class="booster-brand">SCARAB</span>
-          <span class="booster-season-label">SAISON 01 · 5 CARTES</span>
-        </div>
-      </div>
-
-      <!-- Morceaux de déchirement (uniquement pendant isTearing) -->
-      <template v-if="isTearing">
-        <!-- Bande du haut qui s'arrache et part en rotation -->
-        <div class="booster booster-tear-top" :style="boosterTiltStyle">
-          <div class="booster-inner booster-inner--top">
-            <div class="booster-cover" />
-            <div class="booster-shade" />
-            <div class="booster-seams" />
-            <div class="holo-layer" :style="holoStyle" />
-            <div class="holo-glare" :style="holoStyle" />
+        <!-- Les cartes, rangées dans le paquet, sortent par l'ouverture -->
+        <div v-if="cardsEmerging" class="pack-cards">
+          <div v-for="i in 3" :key="i" class="pack-card" :style="{ '--i': i }">
+            <ScarabCardBack />
           </div>
         </div>
 
-        <!-- Corps du booster -->
-        <div class="booster booster-tear-body" :style="boosterTiltStyle">
+        <!-- Corps du paquet -->
+        <div class="pack-piece pack-body">
           <div class="booster-inner booster-inner--body">
             <div class="booster-cover" />
-            <div class="booster-shade" />
-            <div class="booster-seams" />
+            <div class="booster-volume" />
+            <div class="booster-crimp booster-crimp--bottom" />
+            <div class="booster-spec" :style="specStyle" />
             <div class="holo-layer" :style="holoStyle" />
             <div class="holo-glare" :style="holoStyle" />
           </div>
           <div class="booster-content">
-            <span class="booster-brand">SCARAB</span>
+            <span class="booster-brand">MUNDUS<br />MINOR</span>
             <span class="booster-season-label">SAISON 01 · 5 CARTES</span>
           </div>
-          <!-- Ligne néon qui brille le long de la déchirure -->
-          <div class="tear-glow" />
+          <!-- Lumière qui s'échappe du paquet ouvert -->
+          <div v-if="cardsEmerging" class="pack-light" />
         </div>
-      </template>
+
+        <!-- Bande du haut : se soulève en suivant le doigt, puis s'arrache -->
+        <div
+          class="pack-piece pack-top"
+          :class="{ 'pack-top--off': stripOff }"
+          :style="stripStyle"
+        >
+          <div class="booster-inner booster-inner--top">
+            <div class="booster-cover" />
+            <div class="booster-volume" />
+            <div class="booster-crimp booster-crimp--top" />
+            <div class="booster-spec" :style="specStyle" />
+            <div class="holo-layer" :style="holoStyle" />
+            <div class="holo-glare" :style="holoStyle" />
+          </div>
+        </div>
+
+        <!-- Pointillés « déchirer ici », puis ligne néon qui avance avec la déchirure -->
+        <div class="tear-perf" :class="{ 'tear-perf--hidden': tearProgress > 0 }" />
+        <div
+          class="tear-glow"
+          :style="{ transform: `scaleX(${tearProgress})`, opacity: stripOff ? 0 : 1 }"
+        />
+      </div>
     </div>
 
     <p
       v-if="remaining > 0 && !boosterCards.length && !isTearing"
       class="tap-hint-booster"
     >
-      APPUYER POUR OUVRIR
+      GLISSER POUR DÉCHIRER →
     </p>
 
     <!-- Compte à rebours -->
@@ -310,7 +300,6 @@ const onDeviceOrientation = (e) => {
   tiltX.value = Math.max(-25, Math.min(25, offsetBeta * 0.35));
   tiltY.value = Math.max(-25, Math.min(25, -offsetGamma * 0.45));
 };
-const showFlash = ref(false);
 const boosterCards = ref([]);
 const overlayDimmed = ref(false);
 const tapHintVisible = ref(false);
@@ -466,49 +455,180 @@ onUnmounted(() => {
   clearInterval(countdownInterval);
 });
 
-// Ouvrir le booster (storyboard : rebond, déchirure 0,6 s, flash vert, pile qui monte)
-const tearOpen = async () => {
-  if (isTearing.value || isPressing.value || remaining.value === 0) return;
-  // Demande permission gyro iOS 13+ au premier tap
-  if (gyroPermissionNeeded.value) {
-    try {
-      const perm = await DeviceOrientationEvent.requestPermission();
-      if (perm === "granted") {
-        window.addEventListener("deviceorientation", onDeviceOrientation, {
-          passive: true,
-        });
-      }
-    } catch (err) {
-      console.warn("[Gyro] Permission refusée ou non supportée :", err);
-    }
-    gyroPermissionNeeded.value = false;
+// ── Ouverture du paquet ──
+// tearProgress va de 0 (fermé) à 1 (bande arrachée). Il suit le doigt quand on
+// glisse sur le paquet, ou s'anime tout seul après un simple toucher.
+const tearProgress = ref(0);
+const stripOff = ref(false);
+const cardsEmerging = ref(false);
+const packLeaving = ref(false);
+let tearAnim = null;
+let lastTick = 0;
+let draw = null;
+
+// Bande du haut : charnière côté droit, le bord gauche se soulève en premier
+const stripStyle = computed(() => {
+  if (stripOff.value) return {};
+  const p = tearProgress.value;
+  return {
+    transform: `translate(${(p * 3).toFixed(2)}px, ${(-p * 6).toFixed(2)}px) rotate(${(p * 16).toFixed(2)}deg)`,
+  };
+});
+
+// Reflet spéculaire qui glisse sur le plastique bombé selon l'inclinaison
+const specStyle = computed(() => ({
+  backgroundPosition: `${(50 - tiltY.value * 2.4).toFixed(1)}% ${(50 + tiltX.value * 2.4).toFixed(1)}%`,
+}));
+
+// Ombre portée qui part à l'opposé de l'inclinaison : le paquet a de l'épaisseur
+const packShadowStyle = computed(() => ({
+  filter: `drop-shadow(${(-tiltY.value * 0.7).toFixed(1)}px ${(14 + tiltX.value * 0.6).toFixed(1)}px 18px rgba(0, 0, 0, 0.75))`,
+}));
+
+const startDraw = () => {
+  if (!draw) {
+    draw = api("/api/booster", { method: "POST" }).then(
+      (res) => ({ res }),
+      (err) => ({ err }),
+    );
   }
+  return draw;
+};
 
-  // 0 s : rebond au toucher (0,97 → 1, 120 ms)
+const askGyro = async () => {
+  if (!gyroPermissionNeeded.value) return;
+  gyroPermissionNeeded.value = false;
+  try {
+    const perm = await DeviceOrientationEvent.requestPermission();
+    if (perm === "granted") {
+      window.addEventListener("deviceorientation", onDeviceOrientation, {
+        passive: true,
+      });
+    }
+  } catch (err) {
+    console.warn("[Gyro] Permission refusée ou non supportée :", err);
+  }
+};
+
+// Petites vibrations pendant la déchirure, comme le plastique qui cède
+const setTear = (p) => {
+  tearProgress.value = Math.max(0, Math.min(1, p));
+  if (tearProgress.value - lastTick >= 0.14) {
+    lastTick = tearProgress.value;
+    vibrate(6);
+  }
+};
+
+const animateTear = (to, ms) =>
+  new Promise((resolve) => {
+    cancelAnimationFrame(tearAnim);
+    const from = tearProgress.value;
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / ms);
+      const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      setTear(from + (to - from) * e);
+      if (k < 1) tearAnim = requestAnimationFrame(step);
+      else resolve();
+    };
+    tearAnim = requestAnimationFrame(step);
+  });
+
+let pointerStartX = 0;
+let pointerStartY = 0;
+let pointerDown = false;
+let dragging = false;
+let packWidth = 240;
+
+const canOpen = () =>
+  !stripOff.value && !boosterCards.value.length && remaining.value > 0;
+
+const onPackDown = (e) => {
+  if (!canOpen()) return;
+  askGyro();
+  pointerDown = true;
+  dragging = false;
+  pointerStartX = e.clientX;
+  pointerStartY = e.clientY;
+  packWidth = e.currentTarget.getBoundingClientRect().width || 240;
+  e.currentTarget.setPointerCapture?.(e.pointerId);
   isPressing.value = true;
-  const draw = api("/api/booster", { method: "POST" }).then(
-    (res) => ({ res }),
-    (err) => ({ err }),
-  );
-  await wait(120);
-  isPressing.value = false;
+  setTimeout(() => (isPressing.value = false), 120);
+};
 
-  // 0 → 0,6 s : la bande s'arrache, vibration légère
-  isTearing.value = true;
-  vibrate(15);
+const onPackMove = (e) => {
+  if (!pointerDown || !canOpen()) return;
+  const dx = e.clientX - pointerStartX;
+  const dy = e.clientY - pointerStartY;
+  if (!dragging && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+    dragging = true;
+    isTearing.value = true;
+    lastTick = 0;
+    startDraw();
+  }
+  if (dragging) setTear(dx / (packWidth * 0.85));
+};
 
-  const { res, err } = await draw;
+const onPackUp = async () => {
+  if (!pointerDown) return;
+  pointerDown = false;
+  if (!canOpen()) return;
+  if (!dragging) {
+    // Simple toucher : la déchirure se fait toute seule
+    isTearing.value = true;
+    lastTick = 0;
+    startDraw();
+    await animateTear(1, 520);
+    return completeTear();
+  }
+  dragging = false;
+  if (tearProgress.value >= 0.55) {
+    await animateTear(1, 160);
+    return completeTear();
+  }
+  // Pas assez loin : la bande se recolle
+  await animateTear(0, 220);
+  isTearing.value = false;
+};
+
+const onPackCancel = async () => {
+  if (!pointerDown) return;
+  pointerDown = false;
+  dragging = false;
+  if (stripOff.value) return;
+  await animateTear(0, 220);
+  isTearing.value = false;
+};
+
+const resetPack = () => {
+  cancelAnimationFrame(tearAnim);
+  tearProgress.value = 0;
+  stripOff.value = false;
+  cardsEmerging.value = false;
+  packLeaving.value = false;
+  isTearing.value = false;
+  draw = null;
+};
+
+const completeTear = async () => {
+  // La bande s'arrache et tombe
+  stripOff.value = true;
+  vibrate(25);
+
+  const { res, err } = await startDraw();
   if (err || !res?.success) {
     alert(err?.statusMessage || "Erreur lors du drop");
-    isTearing.value = false;
+    resetPack();
     return;
   }
-  await wait(600);
 
-  // 0,6 → 1,1 s : flash vert (300 ms), la pile de 5 dos monte
-  showFlash.value = true;
-  setTimeout(() => (showFlash.value = false), 300);
+  // Les cartes sortent du paquet, une lueur verte s'en échappe
+  await wait(120);
+  cardsEmerging.value = true;
+  await wait(650);
 
+  // Le paquet vide tombe, la pile prend le relais au centre
+  packLeaving.value = true;
   boosterCards.value = res.booster;
   remaining.value = res.remaining;
   currentCardIndex.value = 0;
@@ -516,10 +636,11 @@ const tearOpen = async () => {
   phase.value = "down";
   insectShown.value = false;
   showRecap.value = false;
-  isTearing.value = false;
   overlayDimmed.value = true;
   deckRising.value = true;
-  await wait(500);
+  await wait(450);
+  resetPack();
+  await wait(50);
   deckRising.value = false;
   tapHintVisible.value = true;
 };
@@ -662,6 +783,10 @@ const goToCollection = () => {
 }
 
 /* ── En-tête ── */
+.page-header .large-title {
+  font-size: clamp(1.3rem, 6.2vw, 2.1rem);
+}
+
 .page-header {
   position: absolute;
   top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
@@ -727,33 +852,6 @@ const goToCollection = () => {
   border-color: #626773;
 }
 
-/* ── Flash vert d'ouverture (300 ms) ── */
-.tear-flash-overlay {
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(200, 255, 222, 0.95) 0%,
-    rgba(60, 249, 138, 0.6) 35%,
-    transparent 72%
-  );
-  z-index: 999;
-  pointer-events: none;
-  animation: tearFlash 0.3s ease-out forwards;
-}
-
-@keyframes tearFlash {
-  0% {
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
 /* ── Scène booster (flottement + lueur verte) ── */
 .booster-scene {
   position: relative;
@@ -761,7 +859,9 @@ const goToCollection = () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
   animation:
     float 4s ease-in-out infinite,
@@ -771,6 +871,7 @@ const goToCollection = () => {
 
 .booster-scene--tearing {
   animation-play-state: paused;
+  cursor: grabbing;
 }
 
 /* Rebond au toucher : 0,97 → 1 en 120 ms */
@@ -817,16 +918,14 @@ const goToCollection = () => {
 @keyframes boosterGlow {
   0%,
   100% {
-    filter: drop-shadow(-8px 18px 28px rgba(0, 0, 0, 0.85))
-      drop-shadow(0 0 18px rgba(60, 249, 138, 0.3));
+    filter: drop-shadow(0 0 18px rgba(60, 249, 138, 0.22));
   }
   50% {
-    filter: drop-shadow(-8px 18px 28px rgba(0, 0, 0, 0.85))
-      drop-shadow(0 0 30px rgba(60, 249, 138, 0.5));
+    filter: drop-shadow(0 0 30px rgba(60, 249, 138, 0.4));
   }
 }
 
-/* ── Booster (240 × 400, comme la maquette) ── */
+/* ── Paquet (240 × 400, comme la maquette) ── */
 .booster {
   position: relative;
   width: min(240px, 62vw, 40dvh);
@@ -834,40 +933,111 @@ const goToCollection = () => {
   z-index: 5;
 }
 
-/* Wrapper qui reçoit la silhouette crantée ; le design continue jusqu'aux bords */
+.pack-piece {
+  position: absolute;
+  inset: 0;
+}
+
 .booster-inner {
   position: absolute;
   inset: 0;
   clip-path: url(#booster-teeth);
 }
+.booster-inner--top {
+  clip-path: url(#booster-teeth-top);
+}
+.booster-inner--body {
+  clip-path: url(#booster-teeth-body);
+}
 
-/* Image de couverture : élytre irisée */
+/* Image de couverture : élytre irisée, légèrement grossie au centre (bombé) */
 .booster-cover {
   position: absolute;
   inset: 0;
   background: #050806 url("/boosters/s01-elytre.webp") center / cover no-repeat;
 }
 
-/* Dégradé de lisibilité sous le logo */
-.booster-shade {
+/* Volume : flancs et sertissages dans l'ombre, centre gonflé vers la lumière,
+   dégradé de lisibilité sous le logo */
+.booster-volume {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.25) 0%,
-    transparent 14%,
-    transparent 58%,
-    rgba(0, 0, 0, 0.82) 88%,
-    rgba(0, 0, 0, 0.9) 100%
-  );
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.72) 0%,
+      rgba(0, 0, 0, 0.28) 7%,
+      rgba(0, 0, 0, 0) 22%,
+      rgba(255, 255, 255, 0.05) 50%,
+      rgba(0, 0, 0, 0) 78%,
+      rgba(0, 0, 0, 0.28) 93%,
+      rgba(0, 0, 0, 0.72) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.55) 3.5%,
+      rgba(0, 0, 0, 0.15) 9%,
+      rgba(0, 0, 0, 0) 16%,
+      rgba(0, 0, 0, 0) 58%,
+      rgba(0, 0, 0, 0.78) 86%,
+      rgba(0, 0, 0, 0.7) 94%,
+      rgba(0, 0, 0, 0.8) 96.5%
+    );
+  box-shadow:
+    inset 0 18px 22px -14px rgba(0, 0, 0, 0.8),
+    inset 0 -18px 22px -14px rgba(0, 0, 0, 0.8);
 }
 
-/* Soudures pointillées en haut et en bas */
-.booster-seams {
+/* Sertissages : plastique écrasé et strié en haut et en bas */
+.booster-crimp {
   position: absolute;
-  inset: 4% 0;
-  border-top: 1px dashed rgba(255, 255, 255, 0.45);
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.45);
+  left: 0;
+  right: 0;
+  height: 4.6%;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.16) 0 1px,
+      rgba(0, 0, 0, 0.25) 1px 3px
+    ),
+    linear-gradient(180deg, rgba(10, 30, 18, 0.55), rgba(10, 30, 18, 0.35));
+}
+.booster-crimp--top {
+  top: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+}
+.booster-crimp--bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/* Reflet du plastique : une bande de lumière qui glisse avec l'inclinaison */
+.booster-spec {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background-image:
+    linear-gradient(
+      105deg,
+      transparent 38%,
+      rgba(255, 255, 255, 0.06) 44%,
+      rgba(255, 255, 255, 0.42) 49%,
+      rgba(255, 255, 255, 0.1) 53%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 45% 30% at 50% 50%,
+      rgba(255, 255, 255, 0.16),
+      transparent 70%
+    );
+  background-size:
+    260% 100%,
+    200% 200%;
+  background-repeat: no-repeat;
+  transition: background-position 0.12s ease-out;
 }
 
 /* Holo — sur tout le booster */
@@ -879,7 +1049,7 @@ const goToCollection = () => {
   background-size: 800% 800%;
   background-position: 50% 50%;
   mix-blend-mode: screen;
-  opacity: 0.16;
+  opacity: 0.14;
   transition: background-position-x 0.15s ease-out;
   animation: holoIdle 4s ease-in-out infinite;
 }
@@ -892,7 +1062,7 @@ const goToCollection = () => {
   background-size: 800% 800%;
   background-position: 50% 50%;
   mix-blend-mode: screen;
-  opacity: 0.08;
+  opacity: 0.06;
   transition: background-position-x 0.15s ease-out;
   animation: holoIdle 4s ease-in-out infinite;
 }
@@ -912,7 +1082,7 @@ const goToCollection = () => {
   position: absolute;
   left: 0;
   right: 0;
-  top: 78%;
+  top: 71%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -928,6 +1098,7 @@ const goToCollection = () => {
   line-height: 1;
   color: #ffffff;
   letter-spacing: 0.1em;
+  text-align: center;
   text-shadow: 0 0 14px rgba(60, 249, 138, 0.55);
 }
 
@@ -939,93 +1110,140 @@ const goToCollection = () => {
   color: var(--green);
 }
 
-/* ── Déchirement ── */
-.booster--hidden {
-  opacity: 0;
-  pointer-events: none;
-}
+/* ── Déchirure ── */
 
-.booster-tear-top,
-.booster-tear-body {
+/* Pointillés « déchirer ici » le long de la ligne */
+.tear-perf {
   position: absolute;
-  top: 0;
-  left: 0;
+  left: 3%;
+  right: 3%;
+  top: 8.1%;
+  border-top: 1px dashed rgba(255, 255, 255, 0.5);
   pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.tear-perf--hidden {
+  opacity: 0;
 }
 
-.booster-inner--top {
-  clip-path: url(#booster-teeth-top);
-}
-.booster-inner--body {
-  clip-path: url(#booster-teeth-body);
-}
-
-/* Ligne néon le long de la déchirure */
+/* Ligne néon qui avance avec le doigt */
 .tear-glow {
   position: absolute;
-  left: 0;
-  top: 8.2%;
+  left: 1.5%;
+  top: 7.9%;
   height: 2px;
-  width: 100%;
+  width: 97%;
   background: var(--green);
   box-shadow:
     0 0 8px var(--green),
     0 0 18px rgba(60, 249, 138, 0.7);
   transform-origin: left center;
-  animation: tearGlow 0.6s ease-out forwards;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
 }
 
-@keyframes tearGlow {
+/* La bande se soulève autour d'une charnière à droite */
+.pack-top {
+  transform-origin: 97% 8%;
+  will-change: transform;
+}
+
+/* Puis elle s'arrache et tombe en tournant */
+.pack-top--off {
+  animation: stripOff 0.75s cubic-bezier(0.3, 0, 0.7, 1) forwards;
+}
+
+@keyframes stripOff {
   0% {
-    transform: scaleX(0);
+    transform: translate(3px, -6px) rotate(16deg);
     opacity: 1;
   }
-  55% {
-    transform: scaleX(1);
+  25% {
+    transform: translate(40px, -34px) rotate(26deg);
     opacity: 1;
   }
   100% {
-    transform: scaleX(1);
+    transform: translate(150px, 260px) rotate(95deg);
     opacity: 0;
   }
 }
 
-/* La bande s'arrache et part en rotation (0 → 0,6 s) */
-.booster-tear-top {
-  animation: tearTop 0.6s cubic-bezier(0.45, 0, 0.6, 1) forwards;
-}
-.booster-tear-body {
-  animation: tearBody 0.6s ease-in forwards;
+/* Les cartes sortent par l'ouverture, derrière le corps du paquet */
+.pack-cards {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 11%;
+  pointer-events: none;
 }
 
-@keyframes tearTop {
+.pack-card {
+  position: absolute;
+  inset: 0 0 auto 0;
+  animation: cardEmerge 0.65s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation-delay: calc((3 - var(--i)) * 60ms);
+}
+.pack-card:nth-child(1) {
+  transform: translateY(0);
+}
+
+@keyframes cardEmerge {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-58% + (3 - var(--i)) * 5px));
+  }
+}
+
+/* Lueur verte qui s'échappe du paquet ouvert */
+.pack-light {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: -18%;
+  height: 40%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 50% 40% at 50% 60%,
+    rgba(180, 255, 210, 0.55),
+    rgba(60, 249, 138, 0.25) 45%,
+    transparent 75%
+  );
+  mix-blend-mode: screen;
+  animation: packLight 0.8s ease-out forwards;
+}
+
+@keyframes packLight {
   0% {
-    translate: 0 0;
-    rotate: 0deg;
-    opacity: 1;
+    opacity: 0;
   }
   30% {
-    translate: 6px -4px;
-    rotate: -2deg;
     opacity: 1;
   }
   100% {
-    translate: 90px -150px;
-    rotate: -24deg;
+    opacity: 0.3;
+  }
+}
+
+/* Le paquet vide tombe */
+.booster--leaving .pack-body,
+.booster--leaving .tear-glow {
+  animation: packFall 0.45s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+.booster--leaving .pack-cards {
+  animation: fadeOut 0.25s ease forwards;
+}
+
+@keyframes packFall {
+  to {
+    transform: translateY(65%) rotate(5deg);
     opacity: 0;
   }
 }
 
-@keyframes tearBody {
-  0%,
-  60% {
-    translate: 0 0;
-    scale: 1;
-    opacity: 1;
-  }
-  100% {
-    translate: 0 40px;
-    scale: 0.96;
+@keyframes fadeOut {
+  to {
     opacity: 0;
   }
 }
@@ -1150,7 +1368,7 @@ const goToCollection = () => {
 
 @keyframes deckRise {
   from {
-    transform: translateY(70px) scale(0.92);
+    transform: translateY(-40px) scale(0.9);
     opacity: 0;
   }
   to {

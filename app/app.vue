@@ -10,6 +10,7 @@
 
 <script setup>
 useHead({
+  title: "Mundus Minor",
   meta: [
     {
       name: "viewport",
@@ -20,7 +21,7 @@ useHead({
       name: "apple-mobile-web-app-status-bar-style",
       content: "black-translucent",
     },
-    { name: "apple-mobile-web-app-title", content: "Scarab" },
+    { name: "apple-mobile-web-app-title", content: "Mundus Minor" },
     { name: "theme-color", content: "#08080a" },
   ],
   link: [
