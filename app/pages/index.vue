@@ -2,7 +2,7 @@
   <div class="booster-page">
     <!-- En-tête : titre et boosters disponibles -->
     <header class="page-header">
-      <h1 class="large-title">SCARAB</h1>
+      <h1 class="large-title">MUNDUS MINOR</h1>
       <p v-if="remaining > 0 || isTearing" class="remaining-label">
         {{ remaining }} / {{ max }} DISPONIBLE{{ remaining > 1 ? "S" : "" }}
       </p>
@@ -65,7 +65,7 @@
             <div class="holo-glare" :style="holoStyle" />
           </div>
           <div class="booster-content">
-            <span class="booster-brand">SCARAB</span>
+            <span class="booster-brand">MUNDUS<br />MINOR</span>
             <span class="booster-season-label">SAISON 01 · 5 CARTES</span>
           </div>
           <!-- Lumière qui s'échappe du paquet ouvert -->
@@ -783,6 +783,10 @@ const goToCollection = () => {
 }
 
 /* ── En-tête ── */
+.page-header .large-title {
+  font-size: clamp(1.3rem, 6.2vw, 2.1rem);
+}
+
 .page-header {
   position: absolute;
   top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
@@ -1078,7 +1082,7 @@ const goToCollection = () => {
   position: absolute;
   left: 0;
   right: 0;
-  top: 78%;
+  top: 71%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1094,6 +1098,7 @@ const goToCollection = () => {
   line-height: 1;
   color: #ffffff;
   letter-spacing: 0.1em;
+  text-align: center;
   text-shadow: 0 0 14px rgba(60, 249, 138, 0.55);
 }
 

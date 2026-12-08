@@ -20,8 +20,8 @@ export default defineNuxtConfig({
   pwa: {
     registerType: 'autoUpdate',
     manifest: {
-      name: 'Scarab',
-      short_name: 'Scarab',
+      name: 'Mundus Minor',
+      short_name: 'Mundus Minor',
       description: 'Ouvrez des boosters, découvrez des insectes, constituez votre index entomologique.',
       theme_color: '#08080a',
       background_color: '#08080a',

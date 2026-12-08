@@ -1,6 +1,6 @@
 <template>
   <!-- Dos de carte pleine page (Figma « Dos de carte · pleine page »), gabarit 315 × 440 -->
-  <div class="sc-back" role="img" aria-label="Dos de carte Scarab, Saison 01">
+  <div class="sc-back" role="img" aria-label="Dos de carte Mundus Minor, Saison 01">
     <div class="sc-back__elytre" />
     <svg class="sc-back__svg" viewBox="0 0 315 440" aria-hidden="true">
       <!-- Bande latérale et règle -->
@@ -31,7 +31,7 @@
         transform="translate(26 222) rotate(-90)"
         text-anchor="middle"
         dominant-baseline="central"
-      >SCARAB</text>
+      >MUNDUS MINOR</text>
 
       <!-- Accolades -->
       <path d="M66 10H170L178 18H306" fill="none" :stroke="GREEN" stroke-opacity="0.6" />
@@ -122,8 +122,8 @@ const circleTicks = Array.from({ length: 72 }, (_, i) => {
 .sc-back__brand {
   font-family: "Syne", sans-serif;
   font-weight: 800;
-  font-size: 26px;
-  letter-spacing: 0.12em;
+  font-size: 19px;
+  letter-spacing: 0.08em;
   fill: #dfffe9;
   filter: drop-shadow(0 0 4px rgba(60, 249, 138, 0.8));
 }
