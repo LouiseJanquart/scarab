@@ -216,7 +216,8 @@
         </template>
 
         <!-- Récap : les 5 cartes en éventail -->
-        <div v-else class="recap" @click.stop>
+        <!-- Toucher n'importe où : on passe au booster suivant -->
+        <div v-else class="recap" @click.stop="closeReveal">
           <header class="recap-header">
             <h2 class="large-title">TON BOOSTER</h2>
             <p class="remaining-label">
@@ -235,12 +236,13 @@
             </div>
           </div>
           <div class="recap-actions">
-            <button class="cyber-button" @click="goToCollection">
+            <button class="recap-next" @click.stop="closeReveal">
+              {{ remaining > 0 ? "BOOSTER SUIVANT" : "FERMER" }}
+            </button>
+            <button class="recap-link" @click.stop="goToCollection">
               VOIR LA COLLECTION
             </button>
-            <button class="recap-close" @click="closeReveal">
-              {{ remaining > 0 ? "OUVRIR LE SUIVANT" : "FERMER" }}
-            </button>
+            <p class="recap-hint">ou touche n'importe où</p>
           </div>
         </div>
       </div>
@@ -1454,6 +1456,14 @@ const goToCollection = () => {
 .card-tilt--3d .card-face {
   visibility: visible;
 }
+/* Carte plate : chaque face garde son propre retournement (le dos est
+   tourné de 180° dans un parent tourné de 180°). Sans 3D imbriquée, le
+   navigateur juge alors le dos « de dos » et le masquait : la carte du
+   dessus était invisible face cachée, surtout la dernière du booster. */
+.card-tilt:not(.card-tilt--3d) .card-face {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+}
 .card-3d-inner--rare {
   --glow: rgba(79, 163, 255, 0.75);
 }
@@ -1590,6 +1600,7 @@ const goToCollection = () => {
 
 /* ── Récap ── */
 .recap {
+  cursor: pointer;
   position: absolute;
   inset: 0;
   display: flex;
@@ -1598,7 +1609,6 @@ const goToCollection = () => {
   justify-content: space-between;
   padding: calc(env(safe-area-inset-top, 0px) + 1.5rem) 1.5rem
     calc(env(safe-area-inset-bottom, 0px) + 49px + 2rem);
-  cursor: default;
 }
 
 .recap-header {
@@ -1652,22 +1662,52 @@ const goToCollection = () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.7rem;
 }
 
-.recap-close {
-  background: none;
+/* Action principale : grand bouton vert */
+.recap-next {
+  width: min(300px, 80vw);
+  padding: 1.05rem 1.5rem;
   border: none;
-  font-family: "Space Mono", monospace;
-  font-size: 0.62rem;
+  border-radius: 6px;
+  background: var(--green);
+  color: #06110a;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: 0.2rem;
-  color: #626773;
+  letter-spacing: 0.14em;
   cursor: pointer;
-  padding: 0.4rem;
+  box-shadow: 0 0 24px rgba(60, 249, 138, 0.45);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.2s ease;
 }
-.recap-close:hover {
-  color: #ffffff;
+.recap-next:active {
+  transform: scale(0.97);
+}
+
+.recap-link {
+  width: min(300px, 80vw);
+  padding: 0.85rem 1.5rem;
+  border: 1px solid #3a3f47;
+  border-radius: 6px;
+  background: transparent;
+  color: #e0e2e5;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.recap-hint {
+  margin: 0;
+  font-family: "Space Mono", monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  color: #3a3f47;
+  text-transform: uppercase;
 }
 
 /* Transition overlay */
