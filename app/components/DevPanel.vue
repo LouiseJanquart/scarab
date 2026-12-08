@@ -32,9 +32,7 @@
 
 <script setup>
 const api = useApi();
-const {
-  public: { isDev },
-} = useRuntimeConfig();
+const isDev = useDevMode();
 
 const open = ref(false);
 const busy = ref(false);
