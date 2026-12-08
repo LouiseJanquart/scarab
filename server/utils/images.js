@@ -1,16 +1,9 @@
-// Gravures déjà exportées dans public/cartes (fond noir, pour l'effet flottant).
-// Les autres cartes restent sans image tant que leur gravure n'est pas refaite.
-export const CARD_IMAGES = [
-  "S01-001",
-  "S01-002",
-  "S01-004",
-  "S01-005",
-  "S01-006",
-  "S01-010",
-  "S01-011",
-  "S01-062",
-  "S01-095",
-  "S01-097",
-];
+// Gravures sur fond noir exportées dans public/cartes (une par carte),
+// pour l'effet flottant de la carte pleine page.
+// 27 gravures régénérées directement sur fond noir, les 73 autres détourées
+// depuis les gravures crème d'origine.
+import { CATALOG } from "./catalog";
+
+export const CARD_IMAGES = CATALOG.map(([id]) => id);
 
 export const cardImageUrl = (id) => `/cartes/${id}.webp`;
