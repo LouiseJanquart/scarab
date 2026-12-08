@@ -4,7 +4,8 @@
     <header class="page-header">
       <h1 class="large-title">MUNDUS MINOR</h1>
       <p v-if="remaining > 0 || isTearing" class="remaining-label">
-        {{ remaining }} / {{ max }} DISPONIBLE{{ remaining > 1 ? "S" : "" }}
+        {{ free }} / {{ max }} DISPONIBLE{{ free > 1 ? "S" : "" }}<template v-if="bonus > 0">
+          · +{{ bonus }} EN RÉSERVE</template>
       </p>
     </header>
 
@@ -111,6 +112,10 @@
     >
       <p class="timer-label">// PROCHAIN DROP DANS</p>
       <p class="timer-countdown">{{ countdown }}</p>
+      <!-- Les gratuits du jour sont ouverts : proposition de boosters supplémentaires -->
+      <button v-if="shop" class="extra-booster-btn" @click="openExtra">
+        BOOSTER SUPPLÉMENTAIRE
+      </button>
       <button
         v-if="isDev"
         class="cyber-button dev-reset-btn"
@@ -119,6 +124,68 @@
         ↺ RESET BOOSTERS
       </button>
     </div>
+
+    <!-- Achat de boosters supplémentaires : pollen partout, euros hors Belgique
+         (interrupteur PAID_BOOSTERS). Probabilités affichées avant l'achat. -->
+    <BuySheet
+      v-if="shop"
+      :open="extra.open"
+      kicker="// BOOSTERS SUPPLÉMENTAIRES"
+      title="Booster Saison 01"
+      subtitle="5 CARTES · LA 1RE EST RARE OU MIEUX"
+      action-label="1 BOOSTER"
+      :available="!!shop.payments.available"
+      :simulated="shop.payments.provider === 'simulated'"
+      :busy="extra.busy"
+      :error="extra.error"
+      :pollen-price="shop.pollen.boosterCost"
+      :pollen-balance="shop.pollen.forBoosters"
+      @close="extra.open = false"
+      @confirm-pollen="buyExtra('booster', 'pollen')"
+    >
+      <template #details>
+      <div class="odds">
+        <p class="odds-title">// PROBABILITÉS PAR CARTE</p>
+        <table class="odds-table">
+          <thead>
+            <tr><th></th><th>CARTE 1</th><th>CARTES 2 À 5</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in ODDS_ROWS" :key="r.key" :class="`odds-${r.key}`">
+              <td>{{ r.label }}</td>
+              <td>{{ oddsOf("firstCard", r.key) }}</td>
+              <td>{{ oddsOf("otherCards", r.key) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      </template>
+      <template #after>
+        <!-- Packs de pollen en euros : hors Belgique seulement (interrupteur PAID_POLLEN) -->
+        <template v-if="shop.pollen.packs.length">
+          <p class="odds-title packs-title">// RECHARGER EN POLLEN</p>
+          <div class="packs">
+            <button
+              v-for="p in shop.pollen.packs"
+              :key="p.id"
+              class="pack-btn"
+              :disabled="extra.busy || !shop.payments.available"
+              @click="buyExtra(p.id, 'simulated')"
+            >
+              <span class="pack-amount">{{ p.pollen }}</span>
+              <span class="pack-unit">POLLEN</span>
+              <span class="pack-price">{{ formatPrice(p.price, shop.currency) }}</span>
+            </button>
+          </div>
+        </template>
+        <p v-else-if="shop.pollen.bought > 0" class="odds-dev odds-dev--info">
+          // TON POLLEN ACHETÉ ({{ shop.pollen.bought }}) SERT AUX CARTES, PAS AUX BOOSTERS ICI
+        </p>
+        <p v-if="isDev && !shop.pollen.packs.length" class="odds-dev">
+          // DEV : VENTE DE POLLEN MASQUÉE ({{ hiddenReason }})
+        </p>
+      </template>
+    </BuySheet>
 
     <!-- Révélation carte par carte, puis récap -->
     <Transition name="reveal">
@@ -253,7 +320,57 @@
 <script setup>
 const api = useApi();
 const remaining = ref(0);
+const free = ref(0);
+const bonus = ref(0);
 const max = ref(5);
+
+// ── Boosters supplémentaires ──
+const shop = ref(null);
+const payments = usePayments();
+const extra = reactive({ open: false, busy: false, error: "" });
+const ODDS_ROWS = [
+  { key: "common", label: "COMMUNE" },
+  { key: "rare", label: "RARE" },
+  { key: "epic", label: "ÉPIQUE" },
+  { key: "legendary", label: "LÉGENDAIRE" },
+];
+const oddsOf = (which, rarity) => {
+  const row = shop.value?.odds?.[which]?.find((r) => r.rarity === rarity);
+  return row ? `${String(row.percent).replace(".", ",")} %` : "—";
+};
+const hiddenReason = computed(
+  () =>
+    ({
+      country: `PAYS ${shop.value?.country}`,
+      "switch-off": "INTERRUPTEUR COUPÉ",
+      "unknown-country": "PAYS INCONNU",
+    })[shop.value?.packsHiddenReason] || "",
+);
+const fetchShop = async () => {
+  try {
+    shop.value = await api("/api/shop");
+  } catch {
+    shop.value = null;
+  }
+};
+const openExtra = () => {
+  extra.error = "";
+  extra.open = true;
+};
+const buyExtra = async (productId, currency) => {
+  extra.busy = true;
+  extra.error = "";
+  try {
+    await payments.buy({ productId }, currency);
+    await Promise.all([fetchStatus(), fetchShop()]);
+    // Un pack de pollen acheté : on reste sur la feuille pour prendre le booster
+    if (productId === "booster") extra.open = false;
+  } catch (e) {
+    extra.error = e?.statusMessage || e?.data?.statusMessage || "Achat impossible.";
+  } finally {
+    extra.busy = false;
+  }
+};
 const isTearing = ref(false);
 
 // Compte à rebours jusqu'à minuit
@@ -399,6 +516,8 @@ const isDev = useDevMode();
 const fetchStatus = async () => {
   const res = await api("/api/booster");
   remaining.value = res.remaining;
+  free.value = res.free ?? res.remaining;
+  bonus.value = res.bonus ?? 0;
   max.value = res.max;
 };
 
@@ -427,6 +546,7 @@ const onMouseMove = (e) => {
 onMounted(() => {
   fetchStatus();
   updateCountdown();
+  fetchShop();
   countdownInterval = setInterval(updateCountdown, 1000);
   if (typeof window !== "undefined") {
     // Sur desktop, on active le tracking souris
@@ -633,6 +753,8 @@ const completeTear = async () => {
   packLeaving.value = true;
   boosterCards.value = res.booster;
   remaining.value = res.remaining;
+  free.value = res.free ?? res.remaining;
+  bonus.value = res.bonus ?? 0;
   currentCardIndex.value = 0;
   liveRotation.value = 180;
   phase.value = "down";
@@ -814,6 +936,116 @@ const goToCollection = () => {
   letter-spacing: 0.18rem;
   margin: 0;
   text-transform: uppercase;
+}
+
+.extra-booster-btn {
+  margin-top: 1.1rem;
+  padding: 0.85rem 1.4rem;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1rem;
+  color: var(--green);
+  background: rgba(60, 249, 138, 0.06);
+  border: 1px solid var(--green);
+  border-radius: 4px;
+  box-shadow: 0 0 16px rgba(60, 249, 138, 0.2);
+  cursor: pointer;
+}
+
+.odds {
+  width: 100%;
+  margin-top: 0.3rem;
+}
+.odds-title {
+  margin: 0 0 0.4rem;
+  font-family: "Space Mono", monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  color: #626773;
+}
+.odds-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Space Mono", monospace;
+  font-size: 0.62rem;
+  color: #c4c7cd;
+}
+.odds-table th {
+  font-weight: 400;
+  font-size: 0.5rem;
+  letter-spacing: 0.1em;
+  color: #626773;
+  text-align: right;
+  padding: 0 0 0.3rem;
+}
+.odds-table td {
+  padding: 0.28rem 0;
+  border-top: 1px solid #1c1e23;
+  text-align: right;
+}
+.odds-table td:first-child {
+  text-align: left;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+.odds-rare td:first-child { color: #4fa3ff; }
+.odds-epic td:first-child { color: #a774ff; }
+.odds-legendary td:first-child { color: #e6c17b; }
+
+.packs-title {
+  align-self: flex-start;
+  margin-top: 0.4rem;
+}
+.packs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.pack-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.7rem 0.3rem;
+  background: #111215;
+  border: 1px solid #2a2d33;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #ffffff;
+}
+.pack-btn:disabled {
+  opacity: 0.45;
+}
+.pack-amount {
+  font-family: "Syne", sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--green);
+  text-shadow: 0 0 10px rgba(60, 249, 138, 0.4);
+}
+.pack-unit {
+  font-family: "Space Mono", monospace;
+  font-size: 0.5rem;
+  letter-spacing: 0.15em;
+  color: #626773;
+}
+.pack-price {
+  margin-top: 0.3rem;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.odds-dev--info {
+  color: #8a8f99;
+}
+.odds-dev {
+  margin: 0;
+  font-family: "Space Mono", monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.1em;
+  color: #f5b942;
 }
 
 .timer-block {

@@ -24,6 +24,23 @@
           {{ action.label }}
         </button>
 
+        <!-- Boutique : simuler le pays du store et l'interrupteur des boosters payants -->
+        <p class="dev-title dev-title--shop">// BOUTIQUE</p>
+        <label class="dev-row">
+          <span>PAYS DU STORE</span>
+          <select v-model="country" class="dev-select" @change="applyShop">
+            <option value="">AUTO ({{ autoCountry || "?" }})</option>
+            <option v-for="c in COUNTRIES" :key="c" :value="c">{{ c }}</option>
+          </select>
+        </label>
+        <label class="dev-row">
+          <span>VENTE DE POLLEN (TEST)</span>
+          <input v-model="paidPollen" type="checkbox" @change="applyShop" />
+        </label>
+        <button class="cyber-button dev-action" :disabled="busy" @click="run({ target: 'pollen' })">
+          ＋ 500 POLLEN
+        </button>
+
         <p v-if="message" class="dev-message">{{ message }}</p>
       </div>
     </Transition>
@@ -50,6 +67,19 @@ const actions = [
     confirm: "Tout réinitialiser (boosters, collection, stats) ?",
   },
 ];
+
+// ── Boutique ──
+const COUNTRIES = ["BE", "FR", "NL", "LU", "CH", "CA", "US"];
+const country = ref(localStorage.getItem("scarab-store-country") || "");
+const paidPollen = ref(useDevPaidPollen());
+setStoreCountry("");
+const autoCountry = useStoreCountry();
+setStoreCountry(country.value);
+const applyShop = () => {
+  setStoreCountry(country.value);
+  setDevPaidPollen(paidPollen.value);
+  window.location.reload();
+};
 
 const run = async (action) => {
   if (action.confirm && !window.confirm(action.confirm)) return;
@@ -138,6 +168,31 @@ const run = async (action) => {
   background-color: #bf6161;
   border-color: #bf6161;
   color: #08080a;
+}
+
+.dev-title--shop {
+  margin-top: 0.6rem;
+}
+
+.dev-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: "Space Mono", monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  color: #a0a4ad;
+}
+
+.dev-select {
+  font-family: "Space Mono", monospace;
+  font-size: 0.6rem;
+  color: #e0e2e5;
+  background: #08080a;
+  border: 1px solid #3a3f47;
+  border-radius: 3px;
+  padding: 0.25rem;
 }
 
 .dev-message {

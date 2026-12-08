@@ -21,7 +21,8 @@ export default defineEventHandler(async (event) => {
   return {
     success: true,
     cards,
-    // Catalogue de la saison (numéro et rareté) pour les cases vides de la collection
-    catalog: CARDS.map(({ id, rarity }) => ({ id, rarity })),
+    // Catalogue de la saison pour les cases vides de la collection
+    // (carte complète : on la montre avant de proposer de l'acheter)
+    catalog: CARDS,
   };
 });

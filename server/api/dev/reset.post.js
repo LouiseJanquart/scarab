@@ -6,17 +6,17 @@
 //   - "collection" → vide la collection
 //   - "stats"      → remet les statistiques à zéro (boosters ouverts, séries, tirages)
 //   - "fill"       → donne un exemplaire de chaque carte du catalogue
+//   - "pollen"     → ajoute 500 pollen gagné (pour tester la boutique)
 //   - "all"        → tout réinitialiser (boosters + collection + stats)
 import { CARDS } from "../../utils/cards";
 import { usePlayer } from "../../utils/db";
+import { isDevRequest } from "../../utils/dev";
 
-const TARGETS = ["boosters", "collection", "stats", "fill", "all"];
+const TARGETS = ["boosters", "collection", "stats", "fill", "pollen", "all"];
 
 export default defineEventHandler(async (event) => {
   // Autorisé avec `npm run dev`, ou en ligne avec la clé DEV_KEY (en-tête x-dev-key)
-  const devKey = process.env.DEV_KEY;
-  const keyOk = !!devKey && getHeader(event, "x-dev-key") === devKey;
-  if (process.env.NODE_ENV !== "development" && !keyOk) {
+  if (!isDevRequest(event)) {
     throw createError({ statusCode: 403, statusMessage: "Interdit." });
   }
 
@@ -35,6 +35,18 @@ export default defineEventHandler(async (event) => {
     queries.push(db`
       DELETE FROM player_state
       WHERE player_id = ${playerId} AND key IN ('booster_date', 'booster_count')`);
+  }
+  if (target === "all") {
+    queries.push(db`
+      DELETE FROM player_state
+      WHERE player_id = ${playerId} AND key = 'bonus_boosters'`);
+    queries.push(db`DELETE FROM wallet WHERE player_id = ${playerId}`);
+  }
+  if (target === "pollen") {
+    // Pollen GAGNÉ (comme si des doubles avaient été détruits)
+    queries.push(db`
+      INSERT INTO wallet (player_id, earned) VALUES (${playerId}, 500)
+      ON CONFLICT (player_id) DO UPDATE SET earned = wallet.earned + 500`);
   }
   if (target === "collection" || target === "all") {
     queries.push(db`DELETE FROM collection WHERE player_id = ${playerId}`);
