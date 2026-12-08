@@ -179,6 +179,7 @@
               :style="slotStyle(stackPos)"
             >
               <template v-if="stackPos === 0">
+                <div class="card-tilt" :style="cardTiltStyle">
                 <div
                   class="card-3d-inner"
                   :class="[
@@ -200,9 +201,13 @@
                     <ScarabCardBack />
                   </div>
                 </div>
+                </div>
               </template>
               <template v-else>
-                <ScarabCardBack />
+                <!-- Les cartes du dessous s'inclinent avec celle du dessus -->
+                <div class="card-tilt" :style="cardTiltStyle">
+                  <ScarabCardBack />
+                </div>
               </template>
             </div>
           </div>
@@ -355,6 +360,13 @@ const newCount = computed(
 const cardTilt = computed(() => ({
   x: Math.max(-1, Math.min(1, tiltY.value / 18)),
   y: Math.max(-1, Math.min(1, -tiltX.value / 12)),
+}));
+
+// Toute la carte s'oriente vers le curseur (ou suit le gyroscope) :
+// rotation 3D réelle de la carte entière, la parallaxe interne ne fait
+// qu'ajouter de la profondeur par-dessus.
+const cardTiltStyle = computed(() => ({
+  transform: `perspective(900px) rotateX(${tiltX.value}deg) rotateY(${tiltY.value}deg)`,
 }));
 
 const cardInnerStyle = computed(() => ({
@@ -1179,6 +1191,21 @@ const goToCollection = () => {
   to {
     transform: translateX(-130vw) rotate(-22deg);
     opacity: 0;
+  }
+}
+
+/* Toute la carte s'oriente vers le curseur ou le gyroscope */
+.card-tilt {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-tilt {
+    transform: none !important;
   }
 }
 
