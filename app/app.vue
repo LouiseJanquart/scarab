@@ -31,7 +31,7 @@ useHead({
       rel: "stylesheet",
       href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@700;800&display=swap",
     },
-    { rel: "apple-touch-icon", href: "/icon-180.png" },
+    { rel: "apple-touch-icon", href: "/icon-180.png?v=2" },
   ],
 });
 </script>
