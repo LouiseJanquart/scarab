@@ -372,7 +372,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 
 .zoom-tilt {
   transition: transform 0.12s ease-out;
-  will-change: transform;
+  /* Pas de will-change : il fige la carte en image et rend les textes flous */
 }
 
 .zoom-info {
