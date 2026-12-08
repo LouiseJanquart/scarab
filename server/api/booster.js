@@ -84,6 +84,19 @@ export default defineEventHandler(async (event) => {
       updates[key] = String(parseInt(getState(key) ?? "0", 10) + 1);
     }
 
+    // Espèces que le joueur n'avait pas encore (pour le récap « nouvelles espèces »)
+    const draftIds = [...new Set(draft.map((c) => c.id))];
+    const owned = await db`
+      SELECT card_id FROM collection
+      WHERE player_id = ${playerId} AND card_id = ANY(${draftIds}) AND quantity > 0`;
+    const ownedIds = new Set(owned.map((r) => r.card_id));
+    const seen = new Set();
+    const booster = draft.map((card) => {
+      const isNew = !ownedIds.has(card.id) && !seen.has(card.id);
+      seen.add(card.id);
+      return { ...card, isNew };
+    });
+
     const now = new Date().toISOString();
     await db.transaction([
       ...Object.entries(updates).map(
@@ -104,7 +117,7 @@ export default defineEventHandler(async (event) => {
 
     return {
       success: true,
-      booster: draft,
+      booster,
       remaining: remaining - 1,
     };
   }

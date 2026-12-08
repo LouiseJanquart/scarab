@@ -44,3 +44,15 @@ Louis a validé dans Figma la carte pleine page, le dos, le booster élytre, les
 
 ## Ce qu'on ne touche pas
 - La logique de tirage (`booster.js`), la base, les API, les stats.
+
+## Avancement (08/12/2026)
+
+- Étapes 1, 3 et 4 : fusionnées (PR 1).
+- Étapes 5 et 6, écrans Collection et Détail : branche `claude/project-thread-fr88uv`.
+  - Booster élytre 240 × 400 (image, soudures, logo, « Saison 01 · 5 cartes »), holo et gyroscope gardés.
+  - Dos de carte `ScarabCardBack.vue`.
+  - Ouverture : rebond 120 ms, bande arrachée 0,6 s avec ligne néon, flash vert 300 ms, pile de 5 dos, flip 450 ms, insecte qui décolle 100 ms après, charge 600 ms (lueur ; tremblement pour épique et légendaire), titre de rareté, récap en éventail avec les nouvelles espèces.
+  - Geste : toucher ou swipe retourne la carte, puis l'envoie (la description passe dans la fiche détail).
+  - Collection : progression, filtres par rareté, cases vides en pointillés. Détail : `/collection/:id`.
+  - API : `/api/booster` renvoie `isNew` par carte, `/api/cards` renvoie `unlocked_at` et le catalogue (numéro, rareté).
+- Étape 2 (taille et habitat) : pas faite, « — » affiché.

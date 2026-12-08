@@ -30,10 +30,6 @@ useHead({
       rel: "stylesheet",
       href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@700;800&display=swap",
     },
-    {
-      rel: "stylesheet",
-      href: "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@48,300,0,0",
-    },
     { rel: "apple-touch-icon", href: "/icon-180.png" },
   ],
 });

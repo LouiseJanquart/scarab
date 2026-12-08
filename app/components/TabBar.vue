@@ -19,7 +19,7 @@
     <NuxtLink
       to="/collection"
       class="tab-item"
-      :class="{ active: route.path === '/collection' }"
+      :class="{ active: route.path.startsWith('/collection') }"
     >
       <!-- Grid 2x2 / Collection icon -->
       <svg
