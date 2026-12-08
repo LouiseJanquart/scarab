@@ -1,6 +1,6 @@
-# Saison 02 : Papillons de nuit (proposition)
+# Saison 02 : Papillons de nuit
 
-Statut : **proposition, à valider par Louis** (08/12/2026). Aucune ligne de code tant que ce n'est pas validé.
+Statut : **validé par Louis le 08/12/2026** (liste des 100 espèces et couverture ocelle). Pas encore de code : l'intégration attend une nouvelle demande.
 
 ## Décision
 - Louis a validé le principe d'une **Saison 02 consacrée aux papillons de nuit** (hétérocères) le 08/12/2026.
@@ -134,11 +134,13 @@ Planche : `docs/saisons/saison-02-couvertures-pistes.jpg`. Images Figma AI dans 
 |---|---|---|
 | 1 | Écailles d'aile en tuiles irisées | Belle matière, mais trop proche des plumes d'oiseau et de l'élytre S01. |
 | 2 | Antenne plumeuse en contre-jour néon | Très lisible, très « nuit », graphique. |
-| 3 | Ocelle (œil du paon) | **Recommandée** : un œil qui fixe dans le noir, iconique et immédiatement « papillon de nuit ». |
+| 3 | Ocelle (œil du paon) | **CHOISIE (08/12)** : un œil qui fixe dans le noir, iconique et immédiatement « papillon de nuit ». |
 | 4 | Trompe enroulée en spirale | Forte et hypnotique, rappelle le Sphinx de Darwin (légendaire). |
 | 5 | Œil composé et fourrure | Belle, mais moins identifiable comme papillon que les autres. |
 
-## À décider par Louis
-1. Valider ou modifier la liste (espèces à retirer, à ajouter, raretés à déplacer).
-2. Choisir la couverture (1 à 5).
-3. Ensuite seulement : générer les 100 gravures (kit `docs/visuels/kit-style.md`) et intégrer la saison dans l'app (le catalogue n'a aujourd'hui qu'une saison).
+## Choix de Louis (08/12/2026)
+- Liste des 100 espèces : **validée telle quelle**.
+- Couverture du booster Saison 02 : **piste 3, l'ocelle** (nœud Figma 53:8).
+
+## Suite possible (pas encore demandée)
+Générer les 100 gravures (kit `docs/visuels/kit-style.md`), puis intégrer la saison dans l'app (le catalogue n'a aujourd'hui qu'une saison).
