@@ -6,7 +6,7 @@
     role="img"
     :aria-label="`${card.name}, ${rarityLabel}`"
   >
-    <!-- Couche 1 : fond quadrillé (parallaxe ×0,2) -->
+    <!-- Couche 1 : fond quadrillé, fixe -->
     <svg class="sc-layer sc-layer--fond" viewBox="0 0 315 440" aria-hidden="true">
       <g :stroke="color" stroke-opacity="0.05">
         <path v-for="x in gridX" :key="`gx${x}`" :d="`M${x} 0V440`" />
@@ -14,7 +14,7 @@
       </g>
     </svg>
 
-    <!-- Couche 2 : cadre, ornements et textes (parallaxe ×0,5) -->
+    <!-- Couche 2 : cadre, ornements et textes, fixes -->
     <svg class="sc-layer sc-layer--cadre" viewBox="0 0 315 440" aria-hidden="true">
       <!-- Bande latérale et règle -->
       <rect x="0" y="0" width="52" height="440" :fill="color" fill-opacity="0.08" />
@@ -232,7 +232,7 @@ const circleTicks = Array.from({ length: 120 }, (_, i) => {
   return { a, long, d: `M${p(r1)}L${p(110)}` };
 });
 
-// Parallaxe : chaque couche se décale proportionnellement à son facteur.
+// Parallaxe : seul l'insecte se décale ; la position sert aussi au reflet.
 const rootStyle = computed(() => ({
   "--sc-color": color.value,
   "--sc-px": (props.tilt?.x || 0).toFixed(3),
@@ -260,28 +260,16 @@ const rootStyle = computed(() => ({
   inset: 0;
   width: 100%;
   height: 100%;
-  transition: transform 0.12s ease-out;
-  will-change: transform;
 }
 
-.sc-layer--fond {
-  transform: translate(
-    calc(var(--sc-px) * 0.2 * var(--sc-shift)),
-    calc(var(--sc-py) * 0.2 * var(--sc-shift))
-  );
-}
-
-.sc-layer--cadre {
-  transform: translate(
-    calc(var(--sc-px) * 0.5 * var(--sc-shift)),
-    calc(var(--sc-py) * 0.5 * var(--sc-shift))
-  );
-}
+/* Fond et cadre sont imprimés sur la carte : ils restent fixes.
+   Seul l'insecte est surélevé et se décale quand la carte s'incline. */
 
 .sc-layer--insecte {
   pointer-events: none;
   /* Gravures sur fond noir : le noir disparaît, l'insecte flotte */
   mix-blend-mode: lighten;
+  transition: transform 0.12s ease-out;
   transform: translate(
     calc(var(--sc-px) * 1.2 * var(--sc-shift)),
     calc(var(--sc-py) * 1.2 * var(--sc-shift))
@@ -352,7 +340,7 @@ const rootStyle = computed(() => ({
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sc-layer {
+  .sc-layer--insecte {
     transform: none !important;
   }
 }

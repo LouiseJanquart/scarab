@@ -179,11 +179,16 @@
               :style="slotStyle(stackPos)"
             >
               <template v-if="stackPos === 0">
-                <div class="card-tilt" :style="cardTiltStyle">
+                <div
+                  class="card-tilt"
+                  :class="{ 'card-tilt--3d': phase === 'flipping' }"
+                  :style="cardTiltStyle"
+                >
                 <div
                   class="card-3d-inner"
                   :class="[
                     `card-3d-inner--${card.rarity}`,
+                    phase === 'up' ? 'card-3d-inner--face' : 'card-3d-inner--dos',
                     {
                       'card-3d-inner--charging': phase === 'charging',
                       'card-3d-inner--halo': phase === 'up' && card.rarity !== 'common',
@@ -1198,9 +1203,14 @@ const goToCollection = () => {
 .card-tilt {
   width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
   transition: transform 0.12s ease-out;
-  will-change: transform;
+  /* Pas de will-change ni de preserve-3d au repos : sous une inclinaison
+     3D, Chrome dessine alors la carte en basse résolution puis l'étire,
+     d'où des textes flous. La 3D imbriquée ne sert que pendant le flip. */
+}
+.card-tilt--3d,
+.card-tilt--3d .card-3d-inner {
+  transform-style: preserve-3d;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1215,8 +1225,15 @@ const goToCollection = () => {
   position: relative;
   width: 100%;
   height: 100%;
-  transform-style: preserve-3d;
   transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* Hors flip, la carte est plate : on masque la face qui n'est pas visible */
+.card-3d-inner--face .card-face-back,
+.card-3d-inner--dos .card-face-front {
+  visibility: hidden;
+}
+.card-tilt--3d .card-face {
+  visibility: visible;
 }
 .card-3d-inner--rare {
   --glow: rgba(79, 163, 255, 0.75);
@@ -1314,8 +1331,13 @@ const goToCollection = () => {
 .card-face-front :deep(.sc-insect) {
   opacity: 0;
 }
+/* Pas de « forwards » : une animation qui reste figée sur sa fin garde
+   l'insecte en calque animé, et sous l'inclinaison 3D Chrome dessine
+   alors toute la carte en basse résolution (textes flous). L'état final
+   est posé en CSS, l'animation se termine vraiment. */
 .card-face--lifted :deep(.sc-insect) {
-  animation: insectLift 0.45s cubic-bezier(0.34, 1.5, 0.64, 1) forwards;
+  opacity: 1;
+  animation: insectLift 0.45s cubic-bezier(0.34, 1.5, 0.64, 1) backwards;
 }
 
 @keyframes insectLift {
