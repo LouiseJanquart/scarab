@@ -4,6 +4,7 @@
       <NuxtPage />
     </div>
     <TabBar />
+    <DevPanel />
   </div>
 </template>
 

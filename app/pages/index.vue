@@ -329,7 +329,10 @@ const fetchStatus = async () => {
 };
 
 const devResetBoosters = async () => {
-  await $fetch("/api/dev/reset-boosters");
+  await $fetch("/api/dev/reset", {
+    method: "POST",
+    body: { target: "boosters" },
+  });
   await fetchStatus();
 };
 

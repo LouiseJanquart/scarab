@@ -34,7 +34,15 @@ npm run dev
 
 L'app est disponible sur `http://127.0.0.1:3000`.
 
-En mode développement, le timer de booster est bypassé automatiquement (boosters illimités).
+En mode développement, un bouton **DEV** apparaît en haut à droite de l'app. Il ouvre un panneau pour :
+
+- recharger les boosters du jour (efface le temps d'attente) ;
+- vider la collection ;
+- remettre les stats à zéro (boosters ouverts, séries, tirages) ;
+- débloquer toutes les cartes du catalogue ;
+- tout réinitialiser d'un coup.
+
+Ces actions passent par `POST /api/dev/reset`, qui répond 403 hors de `npm run dev`. Le bouton n'existe pas dans un build de production.
 
 ## Base de données
 
