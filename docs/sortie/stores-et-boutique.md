@@ -61,6 +61,19 @@ Idée : boosters payants dans les autres pays, et en Belgique seulement l'achat 
   3. Chaque pays a ses propres règles (Pays-Bas, Royaume-Uni, Corée, Chine, Brésil…), et le Digital Fairness Act européen va imposer l'affichage des probabilités, la désactivation possible et le blocage pour les mineurs. Deux économies de jeu, c'est aussi deux fois plus à équilibrer et à maintenir.
 - **Recommandation** : sortir avec **la même boutique partout** (cartes au choix, coffrets de saisons, cosmétiques), qui marche en Belgique. Garder les boosters payants hors Belgique comme **option pour plus tard**, une fois l'avis d'un avocat obtenu et le jeu lancé. Le code peut prévoir dès le départ une boutique par pays pour que ce soit simple à activer.
 
+## 2 ter. Et une monnaie achetée qui sert à tout, boosters compris ?
+
+Non, ça ne contourne pas l'interdiction. Le rapport de la Commission des jeux de hasard de 2018 compte comme « mise » l'argent réel **et la monnaie virtuelle achetée avec de l'argent réel**. Si une pièce achetée peut finir dans un booster aléatoire, ce booster est une loot box payante, même si la même monnaie sert aussi à autre chose. Le Digital Fairness Act européen vise justement ce montage (afficher la valeur en euros des monnaies virtuelles).
+
+Une seule monnaie qu'on peut **à la fois gagner et acheter** pose le même problème : les pièces sont interchangeables, on ne peut pas prouver qu'un booster a été payé uniquement avec des pièces gagnées.
+
+Ce qui marche : **deux monnaies séparées.**
+
+- Une monnaie **gagnée seulement** (ex. pollen : doublons, quêtes, connexion quotidienne), jamais vendue, qui peut acheter des boosters. Conforme : pas de mise.
+- Une monnaie **achetée** (ex. ambre), qui n'achète **que du contenu connu** : cartes au choix, coffrets, cosmétiques. Jamais de booster, et pas de conversion possible vers le pollen.
+
+Plus simple encore : pas de monnaie achetée du tout, des prix directement en euros pour chaque article. Moins de travail, plus transparent, et rien à prouver.
+
 ## 3. Ce que Louis doit mettre en place, légalement (Belgique)
 
 Vendre dans une app, même quelques euros, c'est une activité commerciale régulière : il faut un cadre.
