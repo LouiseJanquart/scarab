@@ -23,6 +23,29 @@ export function useApi() {
   return (url, opts = {}) =>
     $fetch(url, {
       ...opts,
-      headers: { ...(opts.headers || {}), "x-player-id": usePlayerId() },
+      headers: {
+        ...(opts.headers || {}),
+        "x-player-id": usePlayerId(),
+        ...(useDevKey() ? { "x-dev-key": useDevKey() } : {}),
+      },
     });
+}
+
+// Mode dev en ligne : ouvrir l'app avec ?dev=CLÉ garde la clé dans le navigateur
+// et affiche le panneau dev. Le serveur vérifie la clé (variable DEV_KEY).
+const DEV_KEY = "scarab-dev-key";
+
+export function useDevKey() {
+  if (typeof window === "undefined") return null;
+  const fromUrl = new URLSearchParams(window.location.search).get("dev");
+  if (fromUrl === "off") localStorage.removeItem(DEV_KEY);
+  else if (fromUrl) localStorage.setItem(DEV_KEY, fromUrl);
+  return localStorage.getItem(DEV_KEY);
+}
+
+export function useDevMode() {
+  const {
+    public: { isDev },
+  } = useRuntimeConfig();
+  return isDev || !!useDevKey();
 }

@@ -1,5 +1,5 @@
 // Mode dev : remet à zéro une partie de l'état du joueur.
-// Disponible uniquement avec `npm run dev`.
+// Disponible avec `npm run dev`, ou en ligne en ouvrant l'app avec ?dev=CLÉ (variable DEV_KEY).
 //
 // body.target :
 //   - "boosters"   → recharge les boosters du jour (efface le compteur et le temps d'attente)
@@ -13,7 +13,10 @@ import { usePlayer } from "../../utils/db";
 const TARGETS = ["boosters", "collection", "stats", "fill", "all"];
 
 export default defineEventHandler(async (event) => {
-  if (process.env.NODE_ENV !== "development") {
+  // Autorisé avec `npm run dev`, ou en ligne avec la clé DEV_KEY (en-tête x-dev-key)
+  const devKey = process.env.DEV_KEY;
+  const keyOk = !!devKey && getHeader(event, "x-dev-key") === devKey;
+  if (process.env.NODE_ENV !== "development" && !keyOk) {
     throw createError({ statusCode: 403, statusMessage: "Interdit." });
   }
 
