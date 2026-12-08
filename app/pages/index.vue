@@ -173,26 +173,31 @@
             :style="slotStyle(stackPos)"
           >
             <template v-if="stackPos === 0">
-              <div class="card-3d-inner" :style="cardInnerStyle">
-                <div class="card-face card-face-front">
-                  <ScarabCard :card="card" :tilt="cardTilt" />
-                </div>
-                <div
-                  class="scarab-card deck-card card-face card-face-back"
-                  :class="card.rarity"
-                >
-                  <span class="rarity-back">{{
-                    card.rarity.toUpperCase()
-                  }}</span>
-                  <div class="description-area">
-                    <p class="description-text">{{ card.description }}</p>
+              <div class="card-tilt" :style="cardTiltStyle">
+                <div class="card-3d-inner" :style="cardInnerStyle">
+                  <div class="card-face card-face-front">
+                    <ScarabCard :card="card" :tilt="cardTilt" />
                   </div>
-                  <p class="card-name-back">{{ card.name }}</p>
+                  <div
+                    class="scarab-card deck-card card-face card-face-back"
+                    :class="card.rarity"
+                  >
+                    <span class="rarity-back">{{
+                      card.rarity.toUpperCase()
+                    }}</span>
+                    <div class="description-area">
+                      <p class="description-text">{{ card.description }}</p>
+                    </div>
+                    <p class="card-name-back">{{ card.name }}</p>
+                  </div>
                 </div>
               </div>
             </template>
             <template v-else>
-              <ScarabCard :card="card" />
+              <!-- Les cartes du dessous s'inclinent avec celle du dessus -->
+              <div class="card-tilt" :style="cardTiltStyle">
+                <ScarabCard :card="card" />
+              </div>
             </template>
           </div>
         </div>
@@ -297,6 +302,13 @@ const currentCard = computed(() => boosterCards.value[currentCardIndex.value]);
 const cardTilt = computed(() => ({
   x: Math.max(-1, Math.min(1, tiltY.value / 18)),
   y: Math.max(-1, Math.min(1, -tiltX.value / 12)),
+}));
+
+// Toute la carte s'oriente vers le curseur (ou suit le gyroscope) :
+// rotation 3D réelle de la carte entière, la parallaxe interne ne fait
+// qu'ajouter de la profondeur par-dessus.
+const cardTiltStyle = computed(() => ({
+  transform: `perspective(900px) rotateX(${tiltX.value}deg) rotateY(${tiltY.value}deg)`,
 }));
 
 const cardInnerStyle = computed(() => ({
@@ -1124,6 +1136,20 @@ const closeReveal = () => {
 }
 
 /* Flip 3D */
+.card-tilt {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.12s ease-out;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-tilt {
+    transform: none !important;
+  }
+}
+
 .card-3d-inner {
   width: 100%;
   height: 100%;

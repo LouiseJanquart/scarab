@@ -125,6 +125,9 @@
         v-show="!imageFailed"
       />
     </div>
+
+    <!-- Reflet : la lumière glisse sur la carte quand elle s'incline -->
+    <div class="sc-glare" aria-hidden="true" />
   </div>
 </template>
 
@@ -283,6 +286,20 @@ const rootStyle = computed(() => ({
     calc(var(--sc-px) * 1.2 * var(--sc-shift)),
     calc(var(--sc-py) * 1.2 * var(--sc-shift))
   );
+}
+
+.sc-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle at calc(50% + var(--sc-px) * 45%) calc(50% + var(--sc-py) * 45%),
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.05) 30%,
+    transparent 60%
+  );
+  transition: background 0.12s ease-out;
 }
 
 /* Zone de l'illustration dans le gabarit 315 × 440 : 87, 85, 206 × 226 */
