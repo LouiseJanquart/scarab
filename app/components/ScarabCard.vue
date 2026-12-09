@@ -194,26 +194,31 @@ watch(nameUpper, fitName);
 const sizeLabel = computed(() => {
   const { size_min: a, size_max: b } = props.card;
   if (!a && !b) return "—";
-  if (a && b && a !== b) return `${a} – ${b} mm`;
-  return `${a || b} mm`;
+  const fr = (n) => String(n).replace(".", ",");
+  if (a && b && a !== b) return `${fr(a)} – ${fr(b)} mm`;
+  return `${fr(a || b)} mm`;
 });
 const habitatLabel = computed(() => props.card.habitat || "—");
 
-// Règle de l'échelle : le corps dessiné mesure environ 0,62 × la hauteur de
-// l'illustration (226). On choisit l'unité qui donne une barre de 40 à 60.
+// Règle de l'échelle : la gravure occupe toute la hauteur de la zone
+// d'illustration (226 unités) et le corps de l'insecte en occupe la part
+// body_ratio, mesurée sur chaque gravure (0,62 en moyenne si inconnue).
+// La taille réelle retenue est le milieu de la plage de l'espèce.
+// On choisit l'unité qui donne une barre la plus proche de 50 unités.
+const ILLUSTRATION_H = 226;
 const scale = computed(() => {
-  const { size_min: a, size_max: b } = props.card;
+  const { size_min: a, size_max: b, body_ratio: r } = props.card;
   const mm = a && b ? (a + b) / 2 : a || b;
   // Sans taille connue : la règle garde sa place et sa longueur type,
   // mais n'affiche pas de valeur (on n'invente pas une échelle fausse).
   if (!mm) return { unit: "—", px: 50 };
-  const pxPerMm = (0.62 * 226) / mm;
-  const units = [1, 2, 5, 10, 20, 30, 50];
+  const pxPerMm = ((r || 0.62) * ILLUSTRATION_H) / mm;
+  const units = [0.5, 1, 2, 3, 5, 10, 20, 30, 50, 100];
   let best = units[0];
   for (const u of units) {
     if (Math.abs(u * pxPerMm - 50) < Math.abs(best * pxPerMm - 50)) best = u;
   }
-  return { unit: best, px: Math.round(best * pxPerMm) };
+  return { unit: String(best).replace(".", ","), px: Math.round(best * pxPerMm) };
 });
 
 const gridX = Array.from({ length: 16 }, (_, i) => 64 + i * 16);
