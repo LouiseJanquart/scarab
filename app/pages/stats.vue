@@ -99,6 +99,9 @@
         Ouvrez votre premier booster pour générer des statistiques.
       </p>
     </div>
+
+    <!-- Réglage du rappel, accessible même quand il reste des boosters -->
+    <ReminderToggle />
   </div>
 </template>
 
