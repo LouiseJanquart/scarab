@@ -13,6 +13,7 @@ dans une coquille native (dossiers `ios/` et `android/`).
 | Joueur | Toujours anonyme. Son identifiant est recopié dans le stockage natif (`@capacitor/preferences`), qu'iOS ne vide pas. |
 | Boutique | Pas de prix en euros ni de bouton « bientôt disponible » dans l'app tant que StoreKit / Play Billing ne sont pas branchés (Apple et Google refusent l'app sinon). Le pollen reste. Le mode dev les réaffiche. |
 | Vibrations | Moteur haptique natif (`@capacitor/haptics`) : iOS n'a pas `navigator.vibrate`. |
+| Notifications | « Tes boosters sont arrivés », à 9 h (heure du téléphone) après l'arrivée des boosters du jour (minuit UTC). Programmées par le téléphone (`@capacitor/local-notifications`), sans serveur. Le joueur les active avec un bouton (sous le compte à rebours ou dans Stats) ; elles s'arrêtent après 3 jours sans ouvrir l'app. Absentes du site web. |
 | Gyroscope | Même code que le web. Capacitor accorde la permission d'orientation sans fenêtre ; texte d'usage dans `Info.plist`. |
 | Encoches | `env(safe-area-inset-*)` dans le CSS, app bord à bord sur Android 15+. |
 | Orientation | Portrait seulement. iPhone seulement pour la 1re sortie (pas d'iPad : moins de captures à fournir). |
@@ -47,6 +48,15 @@ npm run app:android   # construit l'app et ouvre Android Studio
   téléphone virtuel, puis ▶.
 
 Après une modification du code : `npm run build:app`, puis ▶ à nouveau.
+
+### Tester la notification
+
+```bash
+NUXT_PUBLIC_IS_DEV=true npm run app:ios   # ou app:android
+```
+
+Le bouton DEV apparaît dans l'app : *NOTIFICATION DANS 10 S*, accepter les notifications,
+puis quitter l'app et attendre. Refaire `npm run build:app` sans la variable avant de publier.
 
 ### Sur ton propre téléphone (sans compte développeur)
 

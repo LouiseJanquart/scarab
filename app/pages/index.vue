@@ -116,6 +116,7 @@
       <button v-if="shop" class="extra-booster-btn" @click="openExtra">
         BOOSTER SUPPLÉMENTAIRE
       </button>
+      <ReminderToggle />
       <button
         v-if="isDev"
         class="cyber-button dev-reset-btn"
@@ -362,15 +363,18 @@ const buyExtra = async (productId, currency) => {
 };
 const isTearing = ref(false);
 
-// Compte à rebours jusqu'à minuit
+// Compte à rebours jusqu'à l'arrivée des prochains boosters (minuit UTC, comme le serveur)
 const countdown = ref("");
 let countdownInterval = null;
+let nextReset = nextBoosterReset();
 
 const updateCountdown = () => {
   const now = new Date();
-  const midnight = new Date();
-  midnight.setHours(24, 0, 0, 0);
-  const diff = midnight - now;
+  if (now >= nextReset) {
+    nextReset = nextBoosterReset(now);
+    refreshStatus();
+  }
+  const diff = nextReset - now;
   const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
   const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
   const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
@@ -506,6 +510,17 @@ const fetchStatus = async () => {
   max.value = res.max;
 };
 
+// Relit les boosters disponibles sans toucher à une ouverture en cours
+const refreshStatus = () => {
+  if (isTearing.value || boosterCards.value.length) return;
+  fetchStatus().catch(() => {});
+};
+
+// Retour dans l'app (par exemple en touchant la notification)
+const onVisible = () => {
+  if (document.visibilityState === "visible") refreshStatus();
+};
+
 const devResetBoosters = async () => {
   await api("/api/dev/reset", {
     method: "POST",
@@ -533,6 +548,7 @@ onMounted(() => {
   updateCountdown();
   fetchShop();
   countdownInterval = setInterval(updateCountdown, 1000);
+  document.addEventListener("visibilitychange", onVisible);
   if (typeof window !== "undefined") {
     // Sur desktop, on active le tracking souris
     // Sur mobile, matchMedia pointer:coarse = pas de souris fine
@@ -560,6 +576,7 @@ onUnmounted(() => {
   window.removeEventListener("deviceorientation", onDeviceOrientation);
   window.removeEventListener("mousemove", onMouseMove);
   clearInterval(countdownInterval);
+  document.removeEventListener("visibilitychange", onVisible);
 });
 
 // ── Ouverture du paquet ──

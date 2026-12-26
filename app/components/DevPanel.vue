@@ -41,6 +41,14 @@
           ＋ 500 POLLEN
         </button>
 
+        <button
+          v-if="reminder.available"
+          class="cyber-button dev-action"
+          @click="testReminder"
+        >
+          NOTIFICATION DANS 10 S
+        </button>
+
         <p v-if="message" class="dev-message">{{ message }}</p>
       </div>
     </Transition>
@@ -79,6 +87,17 @@ const applyShop = () => {
   setStoreCountry(country.value);
   setDevPaidBoosters(paidBoosters.value);
   window.location.reload();
+};
+
+// ── Notifications ── (app iOS / Android seulement)
+const reminder = useBoosterReminder();
+const testReminder = async () => {
+  try {
+    await reminder.sendTest();
+    message.value = "Programmée : quitte l'app et attends.";
+  } catch (e) {
+    message.value = e?.message || "Échec.";
+  }
 };
 
 const run = async (action) => {

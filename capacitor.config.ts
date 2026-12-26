@@ -28,6 +28,10 @@ const config: CapacitorConfig = {
       backgroundColor: '#08080a',
       showSpinner: false,
     },
+    LocalNotifications: {
+      smallIcon: 'ic_stat_booster',
+      iconColor: '#3CF98A',
+    },
   },
 }
 
